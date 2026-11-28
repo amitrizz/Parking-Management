@@ -19,7 +19,7 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "LICENSING_BASE_URL", "\"http://10.0.2.2:3000/\"")
+        buildConfigField("String", "LICENSING_BASE_URL", "\"https://parking-management-git-main-amitrizzs-projects.vercel.app/\"")
         resourceConfigurations += listOf("hi", "en")
     }
 
