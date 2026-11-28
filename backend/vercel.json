@@ -3,7 +3,7 @@
   "buildCommand": "npx prisma generate && npm run build",
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{dist/**,prisma/**}"
+      "includeFiles": "{dist/**,prisma/**,node_modules/.prisma/**}"
     }
   },
   "rewrites": [
