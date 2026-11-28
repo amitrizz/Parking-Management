@@ -94,18 +94,11 @@ fun DashboardScreen(
             ) {
                 Column {
                     Text(
-                        text = "कुल संग्रह • ${accessState.name}",
+                        text = stringResource(R.string.app_name) + " • ${accessState.name}",
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 14.sp
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "₹$totalCollected",
-                        color = Color.White,
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
