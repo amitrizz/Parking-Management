@@ -1,0 +1,23 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Node / NestJS Backend
+backend/node_modules/
+backend/dist/
+backend/.env
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/build/
+android/**/build/
+android/captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+

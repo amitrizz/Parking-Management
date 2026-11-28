@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DeviceStatus {
+  TRIAL
+  ACTIVE
+  EXPIRED
+  BLOCKED
+}
+
+enum PlanType {
+  MONTHLY_30D
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum TransactionStatus {
+  CREATED
+  VERIFIED
+  FAILED
+}
+
+model RegisteredDevice {
+  id                String        @id @default(uuid())
+  deviceFingerprint String        @unique @map("device_fingerprint")
+  firstRegisteredAt DateTime      @default(now()) @map("first_registered_at")
+  trialStartAt      DateTime      @map("trial_start_at")
+  trialEndAt        DateTime      @map("trial_end_at")
+  deviceStatus      DeviceStatus  @default(TRIAL) @map("device_status")
+  lastVerifiedAt    DateTime?     @map("last_verified_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+
+  subscriptions AppSubscription[]
+  transactions  SubscriptionTransaction[]
+
+  @@map("registered_devices")
+}
+
+model AppSubscription {
+  id        String             @id @default(uuid())
+  deviceId  String             @map("device_id")
+  planType  PlanType           @default(MONTHLY_30D) @map("plan_type")
+  startAt   DateTime           @map("start_at")
+  endAt     DateTime           @map("end_at")
+  status    SubscriptionStatus @default(ACTIVE)
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  device       RegisteredDevice          @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  transactions SubscriptionTransaction[]
+
+  @@index([deviceId, status])
+  @@map("app_subscriptions")
+}
+
+model SubscriptionTransaction {
+  id               String            @id @default(uuid())
+  deviceId         String            @map("device_id")
+  subscriptionId   String?           @map("subscription_id")
+  gatewayOrderId   String            @unique @map("gateway_order_id")
+  gatewayPaymentId String?           @map("gateway_payment_id")
+  amount           Int
+  status           TransactionStatus @default(CREATED)
+  verifiedAt       DateTime?         @map("verified_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+
+  device       RegisteredDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  subscription AppSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([deviceId])
+  @@map("subscription_transactions")
+}
+
