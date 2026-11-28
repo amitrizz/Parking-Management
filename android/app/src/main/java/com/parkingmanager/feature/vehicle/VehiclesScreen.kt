@@ -60,6 +60,7 @@ fun VehiclesScreen(
     onSaveVehicle: (String, VehicleType, Long, Boolean, PaymentMethod) -> Unit,
     onRenewParking: (Long, Long, PaymentMethod) -> Unit,
     onRecordPayment: (Long, Long, PaymentMethod) -> Unit,
+    onVehicleClick: (Long) -> Unit = {},
     onClearPrefill: () -> Unit
 ) {
     var showAddDialog by remember { mutableStateOf(openAddImmediately || prefilledPlate.isNotBlank()) }
@@ -99,6 +100,7 @@ fun VehiclesScreen(
                     VehicleCard(
                         item = item,
                         canWrite = canWrite,
+                        onCardClick = { onVehicleClick(item.vehicle.id) },
                         onRenewClick = { renewTarget = item },
                         onMarkPaidClick = { parkingId, amount ->
                             onRecordPayment(parkingId, amount, PaymentMethod.CASH)
@@ -145,11 +147,12 @@ fun VehiclesScreen(
 private fun VehicleCard(
     item: VehicleWithCurrentParking,
     canWrite: Boolean,
+    onCardClick: () -> Unit,
     onRenewClick: () -> Unit,
     onMarkPaidClick: (Long, Long) -> Unit
 ) {
     val parking = item.currentParking
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onCardClick, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

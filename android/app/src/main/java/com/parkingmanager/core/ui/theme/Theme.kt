@@ -10,27 +10,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF0D47A1),
+    primary = Color(0xFF1E3A8A),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD6E4FF),
-    onPrimaryContainer = Color(0xFF001B3E),
-    secondary = Color(0xFF1B5E20),
+    primaryContainer = Color(0xFFEFF6FF),
+    onPrimaryContainer = Color(0xFF1E3A8A),
+    secondary = Color(0xFF059669),
     onSecondary = Color.White,
-    error = Color(0xFFB71C1C),
+    secondaryContainer = Color(0xFFECFDF5),
+    onSecondaryContainer = Color(0xFF047857),
+    error = Color(0xFFDC2626),
     onError = Color.White,
-    background = Color(0xFFF7F9FC),
-    onBackground = Color(0xFF111418),
+    background = Color(0xFFF8FAFC),
+    onBackground = Color(0xFF0F172A),
     surface = Color.White,
-    onSurface = Color(0xFF111418)
+    onSurface = Color(0xFF0F172A),
+    surfaceVariant = Color(0xFFF1F5F9),
+    onSurfaceVariant = Color(0xFF475569),
+    outline = Color(0xFFE2E8F0)
 )
 
 private val AccessibleTypography = Typography(
-    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold),
+    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold),
     titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
+    titleMedium = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.SemiBold),
     bodyLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Normal),
-    bodyMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Normal),
-    labelLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    bodyMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal),
+    labelLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 )
 
 @Composable
@@ -41,4 +46,3 @@ fun ParkingManagerTheme(content: @Composable () -> Unit) {
         content = content
     )
 }
-

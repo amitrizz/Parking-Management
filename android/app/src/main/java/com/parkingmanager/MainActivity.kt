@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -20,6 +22,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -28,12 +31,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.parkingmanager.core.navigation.NavRoute
 import com.parkingmanager.core.ui.theme.ParkingManagerTheme
 import com.parkingmanager.feature.MainViewModel
@@ -44,6 +51,7 @@ import com.parkingmanager.feature.payment.PaymentsScreen
 import com.parkingmanager.feature.scanner.ScannerScreen
 import com.parkingmanager.feature.settings.SettingsScreen
 import com.parkingmanager.feature.subscription.SubscriptionScreen
+import com.parkingmanager.feature.vehicle.VehicleDetailScreen
 import com.parkingmanager.feature.vehicle.VehiclesScreen
 import com.parkingmanager.licensing.entitlement.AppAccessState
 import com.parkingmanager.recognition.ocr.OfflinePlateRecognizer
@@ -94,15 +102,42 @@ private fun ParkingManagerApp(
         }
     }
 
-    val startDestination = if (accessState == AppAccessState.UNREGISTERED) {
-        NavRoute.Onboarding.route
-    } else {
-        NavRoute.Home.route
-    }
-
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-    val showChrome = currentRoute != NavRoute.Onboarding.route && currentRoute != NavRoute.Scanner.route
+
+    // Keep Onboarding <-> Home transitions clean without mutating startDestination
+    LaunchedEffect(accessState) {
+        if (accessState == AppAccessState.UNREGISTERED && currentRoute != NavRoute.Onboarding.route) {
+            navController.navigate(NavRoute.Onboarding.route) {
+                popUpTo(0) { inclusive = true }
+            }
+        } else if (accessState != AppAccessState.UNREGISTERED && currentRoute == NavRoute.Onboarding.route) {
+            navController.navigate(NavRoute.Home.route) {
+                popUpTo(NavRoute.Onboarding.route) { inclusive = true }
+            }
+        }
+    }
+
+    val mainTabRoutes = setOf(
+        NavRoute.Home.route,
+        NavRoute.Vehicles.route,
+        NavRoute.Payments.route,
+        NavRoute.History.route
+    )
+    val isMainTab = currentRoute in mainTabRoutes
+    val showTopBar = currentRoute != NavRoute.Onboarding.route
+    val showBackButton = showTopBar && !isMainTab
+
+    val topTitle = when (currentRoute) {
+        NavRoute.Vehicles.route -> stringResource(R.string.nav_vehicles)
+        NavRoute.Payments.route -> stringResource(R.string.nav_payments)
+        NavRoute.History.route -> stringResource(R.string.nav_history)
+        NavRoute.Settings.route -> stringResource(R.string.nav_settings)
+        NavRoute.Subscription.route -> stringResource(R.string.settings_subscription)
+        NavRoute.Scanner.route -> stringResource(R.string.dashboard_scan_plate)
+        NavRoute.VehicleDetail.route -> stringResource(R.string.nav_vehicles)
+        else -> stringResource(R.string.app_name)
+    }
 
     val canWrite = accessState == AppAccessState.ACTIVE_TRIAL ||
         accessState == AppAccessState.ACTIVE_SUBSCRIPTION
@@ -110,20 +145,38 @@ private fun ParkingManagerApp(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            if (showChrome) {
+            if (showTopBar) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name)) },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White
+                    ),
+                    navigationIcon = {
+                        if (showBackButton) {
+                            IconButton(onClick = { navController.popBackStack() }) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back"
+                                )
+                            }
+                        }
+                    },
+                    title = { Text(topTitle, fontWeight = FontWeight.Bold) },
                     actions = {
-                        IconButton(onClick = { navController.navigate(NavRoute.Settings.route) }) {
-                            Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
+                        if (currentRoute != NavRoute.Settings.route) {
+                            IconButton(onClick = { navController.navigate(NavRoute.Settings.route) }) {
+                                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
+                            }
                         }
                     }
                 )
             }
         },
         bottomBar = {
-            if (showChrome) {
-                NavigationBar {
+            if (isMainTab) {
+                NavigationBar(containerColor = Color.White) {
                     val items = listOf(
                         Triple(NavRoute.Home.route, R.string.nav_home, Icons.Default.Home),
                         Triple(NavRoute.Vehicles.route, R.string.nav_vehicles, Icons.Default.DirectionsCar),
@@ -134,10 +187,12 @@ private fun ParkingManagerApp(
                         NavigationBarItem(
                             selected = currentRoute == route,
                             onClick = {
-                                navController.navigate(route) {
-                                    popUpTo(NavRoute.Home.route) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
+                                if (currentRoute != route) {
+                                    navController.navigate(route) {
+                                        popUpTo(NavRoute.Home.route) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             },
                             icon = { Icon(icon, contentDescription = stringResource(labelId)) },
@@ -150,7 +205,7 @@ private fun ParkingManagerApp(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = startDestination,
+            startDestination = NavRoute.Home.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(NavRoute.Onboarding.route) {
@@ -164,13 +219,26 @@ private fun ParkingManagerApp(
                 DashboardScreen(
                     activeCount = activeCount,
                     graceCount = graceCount,
+                    totalCollected = payments.sumOf { it.amount },
                     graceRecords = graceRecords,
                     accessState = accessState,
                     onScanPlateClick = { navController.navigate(NavRoute.Scanner.route) },
                     onAddVehicleClick = {
                         openAddDialogOnVehicles = true
-                        navController.navigate(NavRoute.Vehicles.route)
+                        navController.navigate(NavRoute.Vehicles.route) {
+                            popUpTo(NavRoute.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     },
+                    onOpenVehicles = {
+                        navController.navigate(NavRoute.Vehicles.route) {
+                            popUpTo(NavRoute.Home.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onRenewGraceRecord = viewModel::renewParkingSubscription,
                     onOpenSubscription = { navController.navigate(NavRoute.Subscription.route) }
                 )
             }
@@ -191,9 +259,27 @@ private fun ParkingManagerApp(
                     onRecordPayment = { id, amt, method ->
                         viewModel.recordCustomerPayment(id, amt, method, null)
                     },
+                    onVehicleClick = { vehicleId ->
+                        navController.navigate(NavRoute.VehicleDetail.create(vehicleId))
+                    },
                     onClearPrefill = {
                         viewModel.setScannedPlate("")
                         openAddDialogOnVehicles = false
+                    }
+                )
+            }
+            composable(
+                route = NavRoute.VehicleDetail.route,
+                arguments = listOf(navArgument("vehicleId") { type = NavType.LongType })
+            ) { entry ->
+                val vehicleId = entry.arguments?.getLong("vehicleId") ?: 0L
+                val target = vehicles.firstOrNull { it.vehicle.id == vehicleId }
+                VehicleDetailScreen(
+                    item = target,
+                    canWrite = canWrite,
+                    onRenew = viewModel::renewParkingSubscription,
+                    onRecordPayment = { id, amt, method ->
+                        viewModel.recordCustomerPayment(id, amt, method, null)
                     }
                 )
             }
@@ -203,7 +289,8 @@ private fun ParkingManagerApp(
                     onPlateConfirmed = { plate ->
                         viewModel.setScannedPlate(plate)
                         navController.navigate(NavRoute.Vehicles.route) {
-                            popUpTo(NavRoute.Home.route)
+                            popUpTo(NavRoute.Home.route) { saveState = true }
+                            launchSingleTop = true
                         }
                     },
                     onCancel = { navController.popBackStack() }
@@ -233,4 +320,3 @@ private fun ParkingManagerApp(
         }
     }
 }
-
