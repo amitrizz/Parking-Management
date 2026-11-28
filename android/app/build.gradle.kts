@@ -21,6 +21,9 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "LICENSING_BASE_URL", "\"https://parking-management-git-main-amitrizzs-projects.vercel.app/\"")
         resourceConfigurations += listOf("hi", "en")
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     buildTypes {
