@@ -4,6 +4,7 @@
   "description": "NestJS + PostgreSQL Licensing & Subscription Backend for Offline-First Vehicle Parking Management",
   "private": true,
   "scripts": {
+    "postinstall": "prisma generate",
     "build": "prisma generate && nest build",
     "vercel-build": "prisma generate && nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",

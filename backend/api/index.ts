@@ -2,14 +2,17 @@ import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
-import express from 'express';
-import { AppModule } from '../src/app.module';
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const express = require('express');
 
 const server = express();
 let isBootstrapped = false;
 
 async function bootstrap() {
   if (isBootstrapped) return;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const { AppModule } = require('../dist/src/app.module');
   const app = await NestFactory.create(AppModule, new ExpressAdapter(server), {
     rawBody: true,
   });
