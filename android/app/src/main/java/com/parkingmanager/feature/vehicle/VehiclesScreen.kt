@@ -1,5 +1,7 @@
 package com.parkingmanager.feature.vehicle
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
@@ -18,7 +22,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +71,12 @@ fun VehiclesScreen(
 ) {
     var showAddDialog by remember { mutableStateOf(openAddImmediately || prefilledPlate.isNotBlank()) }
     var renewTarget by remember { mutableStateOf<VehicleWithCurrentParking?>(null) }
+    var statusFilter by remember { mutableStateOf<ParkingStatus?>(null) }
+
+    val filteredVehicles = remember(vehicles, statusFilter) {
+        if (statusFilter == null) vehicles
+        else vehicles.filter { it.currentParking?.parkingStatus == statusFilter }
+    }
 
     LaunchedEffect(prefilledPlate) {
         if (prefilledPlate.isNotBlank()) showAddDialog = true
@@ -90,13 +102,42 @@ fun VehiclesScreen(
                 onValueChange = onSearchChange,
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 placeholder = { Text(stringResource(R.string.search_vehicle_hint), fontSize = 18.sp) },
+                shape = RoundedCornerShape(14.dp),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = statusFilter == null,
+                    onClick = { statusFilter = null },
+                    label = { Text("सभी") }
+                )
+                FilterChip(
+                    selected = statusFilter == ParkingStatus.ACTIVE,
+                    onClick = { statusFilter = ParkingStatus.ACTIVE },
+                    label = { Text(stringResource(R.string.status_active)) }
+                )
+                FilterChip(
+                    selected = statusFilter == ParkingStatus.EXPIRED,
+                    onClick = { statusFilter = ParkingStatus.EXPIRED },
+                    label = { Text(stringResource(R.string.status_expired)) }
+                )
+                FilterChip(
+                    selected = statusFilter == ParkingStatus.INACTIVE,
+                    onClick = { statusFilter = ParkingStatus.INACTIVE },
+                    label = { Text(stringResource(R.string.status_inactive)) }
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(vehicles, key = { it.vehicle.id }) { item ->
+                items(filteredVehicles, key = { it.vehicle.id }) { item ->
                     VehicleCard(
                         item = item,
                         canWrite = canWrite,
@@ -152,7 +193,13 @@ private fun VehicleCard(
     onMarkPaidClick: (Long, Long) -> Unit
 ) {
     val parking = item.currentParking
-    Card(onClick = onCardClick, modifier = Modifier.fillMaxWidth()) {
+    Card(
+        onClick = onCardClick,
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
