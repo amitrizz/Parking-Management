@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
@@ -24,6 +25,14 @@ async function bootstrap() {
 }
 
 export default async function handler(req: any, res: any) {
-  await bootstrap();
-  return server(req, res);
+  try {
+    await bootstrap();
+    return server(req, res);
+  } catch (err: any) {
+    console.error('Vercel handler bootstrap error:', err);
+    res.status(500).json({
+      error: 'Server initialization failed',
+      message: err?.message ?? String(err),
+    });
+  }
 }

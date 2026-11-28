@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
 import { EntitlementModule } from './entitlement/entitlement.module';
 import { DevicesModule } from './devices/devices.module';
@@ -15,6 +16,7 @@ import { SubscriptionsModule } from './subscriptions/subscriptions.module';
     PaymentsModule,
     SubscriptionsModule,
   ],
+  controllers: [AppController],
 })
 export class AppModule {}
 
