@@ -45,13 +45,24 @@ export class EntitlementService {
       this.privateKey = createPrivateKey({ key: normalizedPem, format: 'pem' });
       this.publicKey = createPublicKey(this.privateKey);
     } else {
-      // Ephemeral dev fallback when no key is configured in environment
+      // Deterministic fallback keypair across serverless cold starts when env PEM is unset
       this.logger.warn(
-        'ENTITLEMENT_PRIVATE_KEY_PEM is not set; generating ephemeral Ed25519 keypair for this process.',
+        'ENTITLEMENT_PRIVATE_KEY_PEM is not set; using deterministic fallback Ed25519 keypair.',
       );
-      const pair = generateKeyPairSync('ed25519');
-      this.privateKey = pair.privateKey;
-      this.publicKey = pair.publicKey;
+      const seedSecret =
+        this.configService.get<string>('CASHFREE_SECRET_KEY')?.trim() ||
+        'parking_manager_default_ed25519_seed_v1';
+      const seed32 = createHash('sha256').update(seedSecret).digest();
+      const pkcs8Der = Buffer.concat([
+        Buffer.from('302e020100300506032b657004220420', 'hex'),
+        seed32,
+      ]);
+      this.privateKey = createPrivateKey({
+        key: pkcs8Der,
+        format: 'der',
+        type: 'pkcs8',
+      });
+      this.publicKey = createPublicKey(this.privateKey);
     }
 
     this.publicKeySpkiBase64 = this.publicKey

@@ -282,6 +282,7 @@ private fun ParkingManagerApp(
                     totalCollected = payments.sumOf { it.amount },
                     graceRecords = graceRecords,
                     accessState = accessState,
+                    subscriptionEndDate = subscriptionEndDate,
                     onScanPlateClick = { navController.navigate(NavRoute.Scanner.route) },
                     onAddVehicleClick = {
                         openAddDialogOnVehicles = true

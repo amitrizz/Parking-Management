@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -37,6 +38,7 @@ class EntitlementManager @Inject constructor(
     private val keyPayload = stringPreferencesKey("ent_payload")
     private val keySig = stringPreferencesKey("ent_sig")
     private val keyPub = stringPreferencesKey("ent_pub")
+    private val keyExpiresAt = stringPreferencesKey("ent_expires_at")
     private val keyLastSeenEpoch = longPreferencesKey("last_seen_epoch")
 
     @SuppressLint("HardwareIds")
@@ -77,13 +79,16 @@ class EntitlementManager @Inject constructor(
     }
 
     val subscriptionEndDateFlow: Flow<String?> = context.licensingDataStore.data.map { prefs ->
-        val payloadB64 = prefs[keyPayload] ?: return@map null
-        val sigB64 = prefs[keySig] ?: return@map null
-        val pubB64 = prefs[keyPub] ?: return@map null
-        val payload = verifier.verifyAndDecode(payloadB64, sigB64, pubB64) ?: return@map null
+        val rawExpires = prefs[keyExpiresAt] ?: run {
+            val payloadB64 = prefs[keyPayload] ?: return@map null
+            val sigB64 = prefs[keySig] ?: return@map null
+            val pubB64 = prefs[keyPub] ?: return@map null
+            verifier.verifyAndDecode(payloadB64, sigB64, pubB64)?.expiresAt
+        } ?: return@map null
+
         runCatching {
-            val instant = Instant.parse(payload.expiresAt)
-            DateTimeFormatter.ofPattern("dd MMM yyyy")
+            val instant = Instant.parse(rawExpires)
+            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH)
                 .withZone(ZoneId.systemDefault())
                 .format(instant)
         }.getOrNull()
@@ -149,6 +154,7 @@ class EntitlementManager @Inject constructor(
             prefs[keyPayload] = entitlement.payloadBase64
             prefs[keySig] = entitlement.signatureBase64
             prefs[keyPub] = entitlement.publicKeySpkiBase64
+            prefs[keyExpiresAt] = entitlement.payload.expiresAt
             prefs[keyLastSeenEpoch] = System.currentTimeMillis()
         }
     }

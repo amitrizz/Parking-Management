@@ -47,6 +47,7 @@ fun DashboardScreen(
     totalCollected: Long,
     graceRecords: List<ParkingRecord>,
     accessState: AppAccessState,
+    subscriptionEndDate: String? = null,
     onScanPlateClick: () -> Unit,
     onAddVehicleClick: () -> Unit,
     onOpenVehicles: () -> Unit,
@@ -93,8 +94,9 @@ fun DashboardScreen(
                     .padding(18.dp)
             ) {
                 Column {
+                    val endText = if (!subscriptionEndDate.isNullOrBlank()) " • वैधता: $subscriptionEndDate" else ""
                     Text(
-                        text = stringResource(R.string.app_name) + " • ${accessState.name}",
+                        text = stringResource(R.string.app_name) + " • ${accessState.name}$endText",
                         color = Color.White.copy(alpha = 0.85f),
                         fontSize = 14.sp
                     )
