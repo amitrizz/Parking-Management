@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -287,26 +289,51 @@ private fun AddVehicleDialog(
                     onValueChange = { number = it.uppercase() },
                     label = { Text(stringResource(R.string.vehicle_number)) },
                     placeholder = { Text(stringResource(R.string.vehicle_number_hint)) },
+                    shape = RoundedCornerShape(12.dp),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val bikeSelected = vehicleType == VehicleType.BIKE
                     OutlinedButton(
                         onClick = { vehicleType = VehicleType.BIKE },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        border = BorderStroke(
+                            1.5.dp,
+                            if (bikeSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (bikeSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                        ),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
                             stringResource(R.string.vehicle_bike),
-                            fontWeight = if (vehicleType == VehicleType.BIKE) FontWeight.Bold else FontWeight.Normal
+                            maxLines = 1,
+                            softWrap = false,
+                            fontWeight = if (bikeSelected) FontWeight.Bold else FontWeight.Normal
                         )
                     }
+                    val carSelected = vehicleType == VehicleType.CAR
                     OutlinedButton(
                         onClick = { vehicleType = VehicleType.CAR },
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        border = BorderStroke(
+                            1.5.dp,
+                            if (carSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                        ),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (carSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                        ),
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                     ) {
                         Text(
                             stringResource(R.string.vehicle_car),
-                            fontWeight = if (vehicleType == VehicleType.CAR) FontWeight.Bold else FontWeight.Normal
+                            maxLines = 1,
+                            softWrap = false,
+                            fontWeight = if (carSelected) FontWeight.Bold else FontWeight.Normal
                         )
                     }
                 }
@@ -314,6 +341,7 @@ private fun AddVehicleDialog(
                     value = feeText,
                     onValueChange = { feeText = it.filter(Char::isDigit) },
                     label = { Text(stringResource(R.string.monthly_fee)) },
+                    shape = RoundedCornerShape(12.dp),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -324,13 +352,26 @@ private fun AddVehicleDialog(
                 if (paidNow) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         PaymentMethod.entries.forEach { method ->
+                            val selected = paymentMethod == method
                             OutlinedButton(
                                 onClick = { paymentMethod = method },
-                                modifier = Modifier.weight(1f)
+                                shape = RoundedCornerShape(12.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
+                                border = BorderStroke(
+                                    1.5.dp,
+                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                ),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                                ),
+                                modifier = Modifier.weight(1f).heightIn(min = 46.dp)
                             ) {
                                 Text(
-                                    method.name,
-                                    fontWeight = if (paymentMethod == method) FontWeight.Bold else FontWeight.Normal
+                                    text = method.name,
+                                    fontSize = 13.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
                                 )
                             }
                         }

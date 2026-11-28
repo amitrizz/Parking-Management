@@ -16,7 +16,7 @@
 
     <string name="dashboard_active_parking">सक्रिय पार्किंग</string>
     <string name="dashboard_expiring_soon">जल्द समाप्त होने वाली</string>
-    <string name="dashboard_grace_period">ग्रेस पीरियड (3 दिन)</string>
+    <string name="dashboard_grace_period">3 दिन की छूट</string>
     <string name="dashboard_add_vehicle">नई गाड़ी जोड़ें</string>
     <string name="dashboard_scan_plate">नंबर प्लेट स्कैन करें</string>
     <string name="dashboard_subscription_banner">ऐप सदस्यता</string>
@@ -42,7 +42,7 @@
     <string name="renew_parking">पार्किंग नवीनीकरण करें</string>
 
     <string name="status_active">सक्रिय</string>
-    <string name="status_expired">समाप्त (ग्रेस)</string>
+    <string name="status_expired">समाप्त (3 दिन छूट)</string>
     <string name="status_inactive">निष्क्रिय</string>
     <string name="payment_paid">भुगतान पूर्ण</string>
     <string name="payment_pending">भुगतान शेष</string>

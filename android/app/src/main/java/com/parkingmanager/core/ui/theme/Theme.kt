@@ -26,7 +26,8 @@ private val LightColors = lightColorScheme(
     onSurface = Color(0xFF0F172A),
     surfaceVariant = Color(0xFFF1F5F9),
     onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFE2E8F0)
+    outline = Color(0xFF64748B),
+    outlineVariant = Color(0xFFCBD5E1)
 )
 
 private val AccessibleTypography = Typography(

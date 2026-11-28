@@ -1,8 +1,11 @@
 package com.parkingmanager
 
+import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
@@ -154,14 +157,21 @@ private fun ParkingManagerApp(
         accessState == AppAccessState.ACTIVE_SUBSCRIPTION
 
     val baseContext = LocalContext.current
+    val registryOwner = LocalActivityResultRegistryOwner.current
     val localizedContext = remember(settings.language, baseContext) {
         val locale = Locale(settings.language)
         val config = Configuration(baseContext.resources.configuration)
         config.setLocale(locale)
-        baseContext.createConfigurationContext(config)
+        val resContext = baseContext.createConfigurationContext(config)
+        object : ContextWrapper(baseContext) {
+            override fun getResources(): Resources = resContext.resources
+        }
     }
 
-    CompositionLocalProvider(LocalContext provides localizedContext) {
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalActivityResultRegistryOwner provides (registryOwner ?: (baseContext as androidx.activity.result.ActivityResultRegistryOwner))
+    ) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
