@@ -66,6 +66,9 @@ class MainViewModel @Inject constructor(
     val accessState: StateFlow<AppAccessState> = entitlementManager.accessStateFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppAccessState.UNREGISTERED)
 
+    val subscriptionEndDate: StateFlow<String?> = entitlementManager.subscriptionEndDateFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
     val settings: StateFlow<AppSettings> = repository.observeSettings()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
 

@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -71,6 +73,19 @@ class EntitlementManager @Inject constructor(
             payload.plan == "MONTHLY_30D" -> AppAccessState.ACTIVE_SUBSCRIPTION
             else -> AppAccessState.EXPIRED_READ_ONLY
         }
+    }
+
+    val subscriptionEndDateFlow: Flow<String?> = context.licensingDataStore.data.map { prefs ->
+        val payloadB64 = prefs[keyPayload] ?: return@map null
+        val sigB64 = prefs[keySig] ?: return@map null
+        val pubB64 = prefs[keyPub] ?: return@map null
+        val payload = verifier.verifyAndDecode(payloadB64, sigB64, pubB64) ?: return@map null
+        runCatching {
+            val instant = Instant.parse(payload.expiresAt)
+            DateTimeFormatter.ofPattern("dd MMM yyyy")
+                .withZone(ZoneId.systemDefault())
+                .format(instant)
+        }.getOrNull()
     }
 
     suspend fun recordCurrentClock() {

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Verified
@@ -26,6 +27,7 @@ import com.parkingmanager.licensing.entitlement.AppAccessState
 @Composable
 fun SubscriptionScreen(
     accessState: AppAccessState,
+    subscriptionEndDate: String?,
     pendingOrderId: String?,
     onBuySubscription: () -> Unit,
     onVerifyPayment: () -> Unit
@@ -36,8 +38,8 @@ fun SubscriptionScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
+        Card(shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = stringResource(R.string.dashboard_subscription_banner),
                     style = MaterialTheme.typography.titleLarge
@@ -48,6 +50,15 @@ fun SubscriptionScreen(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
+                if (!subscriptionEndDate.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "समाप्ति तिथि (End Date): $subscriptionEndDate",
+                        fontSize = 17.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 

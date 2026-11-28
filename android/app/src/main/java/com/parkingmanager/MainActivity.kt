@@ -97,6 +97,7 @@ private fun ParkingManagerApp(
 ) {
     val navController = rememberNavController()
     val accessState by viewModel.accessState.collectAsState()
+    val subscriptionEndDate by viewModel.subscriptionEndDate.collectAsState()
     val settings by viewModel.settings.collectAsState()
     val activeCount by viewModel.activeCount.collectAsState()
     val graceCount by viewModel.graceCount.collectAsState()
@@ -373,6 +374,7 @@ private fun ParkingManagerApp(
             composable(NavRoute.Subscription.route) {
                 SubscriptionScreen(
                     accessState = accessState,
+                    subscriptionEndDate = subscriptionEndDate,
                     pendingOrderId = pendingOrderId,
                     onBuySubscription = {
                         viewModel.startSubscriptionPurchase { checkoutUrl ->
