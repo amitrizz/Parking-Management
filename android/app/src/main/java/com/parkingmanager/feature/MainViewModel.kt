@@ -60,6 +60,9 @@ class MainViewModel @Inject constructor(
     private val _scannedPlate = MutableStateFlow("")
     val scannedPlate: StateFlow<String> = _scannedPlate.asStateFlow()
 
+    private val _pendingOrderId = MutableStateFlow<String?>(null)
+    val pendingOrderId: StateFlow<String?> = _pendingOrderId.asStateFlow()
+
     val accessState: StateFlow<AppAccessState> = entitlementManager.accessStateFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppAccessState.UNREGISTERED)
 
@@ -117,15 +120,35 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun purchaseSubscription() {
+    fun startSubscriptionPurchase(onOpenCheckoutUrl: (String) -> Unit) {
         viewModelScope.launch {
-            entitlementManager.purchaseMock30DaysOnline()
+            entitlementManager.createSubscriptionOrder()
+                .onSuccess { order ->
+                    if (order.stubMode) {
+                        verifyPendingSubscription(order.orderId)
+                    } else {
+                        _pendingOrderId.value = order.orderId
+                        val url = "${com.parkingmanager.BuildConfig.LICENSING_BASE_URL}api/v1/payments/checkout?sessionId=${order.paymentSessionId}&env=${order.environment}"
+                        onOpenCheckoutUrl(url)
+                    }
+                }
+                .onFailure { e ->
+                    _statusMessage.value = e.message ?: "ऑर्डर बनाने में त्रुटि"
+                }
+        }
+    }
+
+    fun verifyPendingSubscription(orderId: String? = _pendingOrderId.value) {
+        val targetOrder = orderId ?: return
+        viewModelScope.launch {
+            entitlementManager.verifySubscriptionOrder(targetOrder)
                 .onSuccess {
+                    _pendingOrderId.value = null
                     _statusMessage.value = "30 दिन की सदस्यता सक्रिय हो गई है"
                     ttsManager.speak("30 दिन की सदस्यता सक्रिय हो गई है", settings.value.voiceEnabled)
                 }
                 .onFailure { e ->
-                    _statusMessage.value = e.message ?: "सदस्यता सक्रिय करने में त्रुटि"
+                    _statusMessage.value = e.message ?: "भुगतान सत्यापित नहीं हो सका"
                 }
         }
     }

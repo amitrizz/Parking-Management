@@ -95,19 +95,24 @@ class EntitlementManager @Inject constructor(
         res
     }
 
-    suspend fun purchaseMock30DaysOnline(): Result<DeviceEntitlementResponseDto> = runCatching {
-        val fp = getDeviceFingerprint()
-        val order = api.createOrder(CreateOrderRequestDto(fp))
-        val verified = api.verifyPayment(
-            VerifyPaymentRequestDto(
-                deviceFingerprint = fp,
-                orderId = order.orderId,
-                paymentId = "cf_stub_${System.currentTimeMillis()}"
+    suspend fun createSubscriptionOrder(): Result<com.parkingmanager.licensing.entitlement.CreateOrderResponseDto> =
+        runCatching {
+            api.createOrder(CreateOrderRequestDto(getDeviceFingerprint()))
+        }
+
+    suspend fun verifySubscriptionOrder(orderId: String): Result<DeviceEntitlementResponseDto> =
+        runCatching {
+            val fp = getDeviceFingerprint()
+            val verified = api.verifyPayment(
+                VerifyPaymentRequestDto(
+                    deviceFingerprint = fp,
+                    orderId = orderId,
+                    paymentId = "cf_${System.currentTimeMillis()}"
+                )
             )
-        )
-        cacheEntitlement(verified.entitlement)
-        verified
-    }
+            cacheEntitlement(verified.entitlement)
+            verified
+        }
 
     suspend fun canWriteBusinessData(): Boolean {
         val state = accessStateFlow.first()

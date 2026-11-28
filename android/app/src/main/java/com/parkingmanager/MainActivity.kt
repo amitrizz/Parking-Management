@@ -1,8 +1,10 @@
 package com.parkingmanager
 
 import android.content.ContextWrapper
+import android.content.Intent
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -105,6 +107,7 @@ private fun ParkingManagerApp(
     val logs by viewModel.activityLogs.collectAsState()
     val statusMessage by viewModel.statusMessage.collectAsState()
     val scannedPlate by viewModel.scannedPlate.collectAsState()
+    val pendingOrderId by viewModel.pendingOrderId.collectAsState()
 
     var openAddDialogOnVehicles by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -370,7 +373,14 @@ private fun ParkingManagerApp(
             composable(NavRoute.Subscription.route) {
                 SubscriptionScreen(
                     accessState = accessState,
-                    onBuySubscription = viewModel::purchaseSubscription
+                    pendingOrderId = pendingOrderId,
+                    onBuySubscription = {
+                        viewModel.startSubscriptionPurchase { checkoutUrl ->
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(checkoutUrl))
+                            baseContext.startActivity(intent)
+                        }
+                    },
+                    onVerifyPayment = { viewModel.verifyPendingSubscription() }
                 )
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,7 +26,9 @@ import com.parkingmanager.licensing.entitlement.AppAccessState
 @Composable
 fun SubscriptionScreen(
     accessState: AppAccessState,
-    onBuySubscription: () -> Unit
+    pendingOrderId: String?,
+    onBuySubscription: () -> Unit,
+    onVerifyPayment: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -53,6 +56,14 @@ fun SubscriptionScreen(
             icon = Icons.Default.CheckCircle,
             onClick = onBuySubscription
         )
+
+        if (pendingOrderId != null) {
+            BigActionButton(
+                text = "भुगतान सत्यापित करें (Verify)",
+                icon = Icons.Default.Verified,
+                containerColor = MaterialTheme.colorScheme.secondary,
+                onClick = onVerifyPayment
+            )
+        }
     }
 }
-

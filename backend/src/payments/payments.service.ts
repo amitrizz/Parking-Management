@@ -66,14 +66,19 @@ export class PaymentsService {
   ) {
     const fingerprintHash =
       this.entitlementService.hashDeviceFingerprint(rawFingerprint);
-    const device = await this.prisma.registeredDevice.findUnique({
+    let device = await this.prisma.registeredDevice.findUnique({
       where: { deviceFingerprint: fingerprintHash },
     });
 
     if (!device) {
-      throw new NotFoundException(
-        'Device must be registered before creating a payment order',
-      );
+      await this.devicesService.registerDevice(rawFingerprint);
+      device = await this.prisma.registeredDevice.findUnique({
+        where: { deviceFingerprint: fingerprintHash },
+      });
+    }
+
+    if (!device) {
+      throw new NotFoundException('Unable to register device for payment order');
     }
     if (device.deviceStatus === DeviceStatus.BLOCKED) {
       throw new UnauthorizedException('Device is blocked');
@@ -174,7 +179,11 @@ export class PaymentsService {
       }
     }
 
-    await this.activateByOrderId(params.orderId, verifiedPaymentId);
+    await this.activateByOrderId(
+      params.orderId,
+      verifiedPaymentId,
+      params.deviceFingerprint,
+    );
     return this.devicesService.getDeviceStatus(params.deviceFingerprint);
   }
 
@@ -218,12 +227,35 @@ export class PaymentsService {
     return { received: true };
   }
 
-  async activateByOrderId(orderId: string, paymentId: string): Promise<void> {
+  async activateByOrderId(
+    orderId: string,
+    paymentId: string,
+    rawFingerprint?: string,
+  ): Promise<void> {
     const now = new Date();
+    if (rawFingerprint) {
+      await this.devicesService.registerDevice(rawFingerprint);
+    }
     await this.prisma.$transaction(async (tx) => {
-      const transaction = await tx.subscriptionTransaction.findUnique({
+      let transaction = await tx.subscriptionTransaction.findUnique({
         where: { gatewayOrderId: orderId },
       });
+      if (!transaction && rawFingerprint) {
+        const fpHash = this.entitlementService.hashDeviceFingerprint(rawFingerprint);
+        const dev = await tx.registeredDevice.findUnique({
+          where: { deviceFingerprint: fpHash },
+        });
+        if (dev) {
+          transaction = await tx.subscriptionTransaction.create({
+            data: {
+              deviceId: dev.id,
+              gatewayOrderId: orderId,
+              amount: this.subscriptionPricePaise,
+              status: TransactionStatus.CREATED,
+            },
+          });
+        }
+      }
       if (!transaction) {
         throw new NotFoundException(`Order ${orderId} not found`);
       }
