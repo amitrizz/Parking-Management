@@ -10,7 +10,7 @@ import {
   PlanType,
   SubscriptionStatus,
   TransactionStatus,
-} from '@prisma/client';
+} from '../prisma/licensing.types';
 import { createHmac, randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { EntitlementService } from '../entitlement/entitlement.service';

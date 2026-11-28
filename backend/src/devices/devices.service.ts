@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DeviceStatus, SubscriptionStatus } from '@prisma/client';
+import { DeviceStatus, SubscriptionStatus } from '../prisma/licensing.types';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   EntitlementPlan,
@@ -11,7 +11,7 @@ import {
 
 export interface DeviceEntitlementResponse {
   deviceId: string;
-  deviceStatus: DeviceStatus;
+  deviceStatus: string;
   trialStartAt: string;
   trialEndAt: string;
   activeSubscriptionEndAt: string | null;
@@ -105,10 +105,10 @@ export class DevicesService {
     rawFingerprint: string,
     device: {
       id: string;
-      deviceStatus: DeviceStatus;
+      deviceStatus: string;
       trialStartAt: Date;
       trialEndAt: Date;
-      subscriptions: Array<{ endAt: Date; status: SubscriptionStatus }>;
+      subscriptions: Array<{ endAt: Date; status: string }>;
     },
     now: Date = new Date(),
   ): Promise<DeviceEntitlementResponse> {
@@ -119,7 +119,7 @@ export class DevicesService {
     let plan: EntitlementPlan = 'NONE';
     let status: EntitlementStatus = 'EXPIRED';
     let expiresAt: Date = device.trialEndAt;
-    let resolvedDeviceStatus: DeviceStatus = device.deviceStatus;
+    let resolvedDeviceStatus: string = device.deviceStatus;
 
     if (device.deviceStatus === DeviceStatus.BLOCKED) {
       status = 'BLOCKED';

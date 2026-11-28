@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { DeviceStatus } from '@prisma/client';
+import { DeviceStatus } from '../prisma/licensing.types';
 import { DevicesService } from './devices.service';
 import { EntitlementService } from '../entitlement/entitlement.service';
 import { PrismaService } from '../prisma/prisma.service';
