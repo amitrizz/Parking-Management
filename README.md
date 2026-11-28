@@ -1,5 +1,8 @@
 # Offline-First Vehicle Parking Management System
 
+## Download Android APK
+- **[Download Parking Manager APK (arm64-v8a)](https://github.com/amitrizz/Parking-Management/raw/main/releases/parking-manager-debug.apk)** (`releases/parking-manager-debug.apk`)
+
 Monorepo containing:
 - **`android/`**: Offline-first Kotlin + Jetpack Compose Android app (Clean Architecture + MVVM, Room, CameraX, OpenCV, Bundled Offline ML Kit OCR, WorkManager, Hindi-first UI + TTS, AES-256-GCM encrypted backup/restore).
 - **`backend/`**: NestJS + TypeScript + PostgreSQL licensing & subscription backend (7-day trial with server-side reinstall protection, 30-day Razorpay subscriptions, Ed25519 signed entitlements).
