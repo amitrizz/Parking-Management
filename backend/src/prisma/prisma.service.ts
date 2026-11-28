@@ -3,10 +3,13 @@ import { PrismaClient } from '@prisma/client';
 
 function resolveDatabaseUrl(): string {
   const envUrl = process.env.DATABASE_URL?.trim();
-  if (process.env.VERCEL && (!envUrl || envUrl.startsWith('file:./'))) {
-    return 'file:/tmp/dev.db';
+  if (process.env.VERCEL) {
+    if (!envUrl || !envUrl.startsWith('file:/tmp')) {
+      return 'file:/tmp/dev.db';
+    }
+    return envUrl;
   }
-  return envUrl || 'file:./dev.db';
+  return envUrl && envUrl.startsWith('file:') ? envUrl : 'file:./dev.db';
 }
 
 @Injectable()
