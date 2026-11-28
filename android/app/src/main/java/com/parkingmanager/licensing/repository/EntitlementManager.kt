@@ -11,6 +11,7 @@ import com.parkingmanager.licensing.api.LicensingApi
 import com.parkingmanager.licensing.entitlement.AppAccessState
 import com.parkingmanager.licensing.entitlement.CreateOrderRequestDto
 import com.parkingmanager.licensing.entitlement.DeviceEntitlementResponseDto
+import com.parkingmanager.licensing.entitlement.PreviousEntitlementDto
 import com.parkingmanager.licensing.entitlement.RegisterDeviceRequestDto
 import com.parkingmanager.licensing.entitlement.SignedEntitlementDto
 import com.parkingmanager.licensing.entitlement.VerifyPaymentRequestDto
@@ -118,11 +119,20 @@ class EntitlementManager @Inject constructor(
     suspend fun verifySubscriptionOrder(orderId: String): Result<DeviceEntitlementResponseDto> =
         runCatching {
             val fp = getDeviceFingerprint()
+            val prefs = context.licensingDataStore.data.first()
+            val prevPayload = prefs[keyPayload]
+            val prevSig = prefs[keySig]
+            val prev = if (prevPayload != null && prevSig != null) {
+                PreviousEntitlementDto(prevPayload, prevSig)
+            } else {
+                null
+            }
             val verified = api.verifyPayment(
                 VerifyPaymentRequestDto(
                     deviceFingerprint = fp,
                     orderId = orderId,
-                    paymentId = "cf_${System.currentTimeMillis()}"
+                    paymentId = "cf_${System.currentTimeMillis()}",
+                    previousEntitlement = prev
                 )
             )
             cacheEntitlement(verified.entitlement)

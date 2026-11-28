@@ -154,6 +154,7 @@ export class PaymentsService {
     deviceFingerprint: string;
     orderId: string;
     paymentId?: string;
+    previousEntitlement?: { payloadBase64: string; signatureBase64: string };
   }): Promise<DeviceEntitlementResponse> {
     let verifiedPaymentId = params.paymentId ?? `cf_pay_${Date.now()}`;
 
@@ -179,10 +180,41 @@ export class PaymentsService {
       }
     }
 
+    let verifiedPrevEnd: Date | undefined;
+    if (params.previousEntitlement) {
+      const ok = this.entitlementService.verifyEntitlement(
+        params.previousEntitlement.payloadBase64,
+        params.previousEntitlement.signatureBase64,
+      );
+      if (ok) {
+        try {
+          const decoded = JSON.parse(
+            Buffer.from(
+              params.previousEntitlement.payloadBase64,
+              'base64',
+            ).toString('utf8'),
+          ) as { plan?: string; status?: string; expiresAt?: string };
+          if (
+            decoded.plan === 'MONTHLY_30D' &&
+            decoded.status === 'ACTIVE' &&
+            decoded.expiresAt
+          ) {
+            const parsed = new Date(decoded.expiresAt);
+            if (!Number.isNaN(parsed.getTime()) && parsed > new Date()) {
+              verifiedPrevEnd = parsed;
+            }
+          }
+        } catch {
+          // ignore malformed payload
+        }
+      }
+    }
+
     await this.activateByOrderId(
       params.orderId,
       verifiedPaymentId,
       params.deviceFingerprint,
+      verifiedPrevEnd,
     );
     return this.devicesService.getDeviceStatus(params.deviceFingerprint);
   }
@@ -231,6 +263,7 @@ export class PaymentsService {
     orderId: string,
     paymentId: string,
     rawFingerprint?: string,
+    verifiedPrevEnd?: Date,
   ): Promise<void> {
     const now = new Date();
     if (rawFingerprint) {
@@ -272,7 +305,10 @@ export class PaymentsService {
         orderBy: { endAt: 'desc' },
       });
 
-      const baseStart = existingActive ? existingActive.endAt : now;
+      let baseStart = existingActive ? existingActive.endAt : now;
+      if (verifiedPrevEnd && verifiedPrevEnd > baseStart) {
+        baseStart = verifiedPrevEnd;
+      }
       const newEnd = new Date(
         baseStart.getTime() + this.subscriptionDays * 24 * 60 * 60 * 1000,
       );

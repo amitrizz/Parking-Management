@@ -1,4 +1,14 @@
-import { IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsObject, IsOptional, IsString, MinLength } from 'class-validator';
+
+export class PreviousEntitlementDto {
+  @IsString()
+  @IsNotEmpty()
+  payloadBase64: string;
+
+  @IsString()
+  @IsNotEmpty()
+  signatureBase64: string;
+}
 
 export class CreateOrderDto {
   @IsString()
@@ -28,4 +38,8 @@ export class VerifyPaymentDto {
   @IsString()
   @IsOptional()
   paymentId?: string;
+
+  @IsObject()
+  @IsOptional()
+  previousEntitlement?: PreviousEntitlementDto;
 }

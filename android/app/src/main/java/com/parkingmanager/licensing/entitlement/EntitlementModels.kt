@@ -53,10 +53,17 @@ data class CreateOrderResponseDto(
 )
 
 @Serializable
+data class PreviousEntitlementDto(
+    val payloadBase64: String,
+    val signatureBase64: String
+)
+
+@Serializable
 data class VerifyPaymentRequestDto(
     val deviceFingerprint: String,
     val orderId: String,
-    val paymentId: String? = null
+    val paymentId: String? = null,
+    val previousEntitlement: PreviousEntitlementDto? = null
 )
 
 enum class AppAccessState {
