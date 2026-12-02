@@ -3,6 +3,7 @@
     <string name="app_name">Parking Manager</string>
     <string name="nav_home">Home</string>
     <string name="nav_vehicles">Vehicles</string>
+    <string name="nav_subscription">Plan</string>
     <string name="nav_payments">Payments</string>
     <string name="nav_history">History</string>
     <string name="nav_settings">Settings</string>

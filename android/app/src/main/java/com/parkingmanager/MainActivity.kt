@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CardMembership
 import androidx.compose.material.icons.filled.CurrencyRupee
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
@@ -139,8 +140,8 @@ private fun ParkingManagerApp(
     val mainTabRoutes = setOf(
         NavRoute.Home.route,
         NavRoute.Vehicles.route,
-        NavRoute.Payments.route,
-        NavRoute.History.route
+        NavRoute.Subscription.route,
+        NavRoute.Payments.route
     )
     val isMainTab = currentRoute in mainTabRoutes
     val showTopBar = currentRoute != NavRoute.Onboarding.route
@@ -218,6 +219,11 @@ private fun ParkingManagerApp(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                            if (currentRoute != NavRoute.History.route) {
+                                IconButton(onClick = { navController.navigate(NavRoute.History.route) }) {
+                                    Icon(Icons.Default.History, contentDescription = stringResource(R.string.nav_history))
+                                }
+                            }
                             if (currentRoute != NavRoute.Settings.route) {
                                 IconButton(onClick = { navController.navigate(NavRoute.Settings.route) }) {
                                     Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
@@ -233,8 +239,8 @@ private fun ParkingManagerApp(
                     val items = listOf(
                         Triple(NavRoute.Home.route, R.string.nav_home, Icons.Default.Home),
                         Triple(NavRoute.Vehicles.route, R.string.nav_vehicles, Icons.Default.TwoWheeler),
-                        Triple(NavRoute.Payments.route, R.string.nav_payments, Icons.Default.CurrencyRupee),
-                        Triple(NavRoute.History.route, R.string.nav_history, Icons.Default.History)
+                        Triple(NavRoute.Subscription.route, R.string.nav_subscription, Icons.Default.CardMembership),
+                        Triple(NavRoute.Payments.route, R.string.nav_payments, Icons.Default.CurrencyRupee)
                     )
                     items.forEach { (route, labelId, icon) ->
                         NavigationBarItem(

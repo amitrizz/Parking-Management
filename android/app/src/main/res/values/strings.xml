@@ -3,6 +3,7 @@
     <string name="app_name">पार्किंग मैनेजर</string>
     <string name="nav_home">होम</string>
     <string name="nav_vehicles">गाड़ियाँ</string>
+    <string name="nav_subscription">सदस्यता</string>
     <string name="nav_payments">भुगतान</string>
     <string name="nav_history">इतिहास</string>
     <string name="nav_settings">सेटिंग्स</string>
