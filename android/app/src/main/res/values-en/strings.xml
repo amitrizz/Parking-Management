@@ -61,6 +61,8 @@
     <string name="expiry_date_label">Expiry Date</string>
     <string name="start_label">Start</string>
     <string name="grace_end_label">Grace End</string>
+    <string name="edit_vehicle_number">Edit Number</string>
+    <string name="update_vehicle_number">Update Vehicle Number</string>
 
     <string name="payment_record">Record Payment</string>
     <string name="payment_cash">Cash</string>

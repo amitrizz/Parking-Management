@@ -466,6 +466,9 @@ private fun ParkingManagerApp(
                         onRenew = viewModel::renewParkingSubscription,
                         onRecordPayment = { id, amt, method ->
                             viewModel.recordCustomerPayment(id, amt, method, null)
+                        },
+                        onEditVehicleNumber = { newNumber ->
+                            viewModel.updateVehicleNumber(vehicleId, newNumber)
                         }
                     )
                 }

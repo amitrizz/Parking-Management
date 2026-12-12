@@ -61,6 +61,8 @@
     <string name="expiry_date_label">समाप्ति तिथि</string>
     <string name="start_label">शुरू</string>
     <string name="grace_end_label">ग्रेस अंतिम</string>
+    <string name="edit_vehicle_number">नंबर बदलें</string>
+    <string name="update_vehicle_number">गाड़ी नंबर अपडेट करें</string>
 
     <string name="payment_record">भुगतान दर्ज करें</string>
     <string name="payment_cash">नकद (Cash)</string>

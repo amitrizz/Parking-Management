@@ -11,15 +11,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +56,8 @@ fun VehicleDetailScreen(
     item: VehicleWithCurrentParking?,
     canWrite: Boolean,
     onRenew: (Long, Long, PaymentMethod) -> Unit,
-    onRecordPayment: (Long, Long, PaymentMethod) -> Unit
+    onRecordPayment: (Long, Long, PaymentMethod) -> Unit,
+    onEditVehicleNumber: (String) -> Unit = {}
 ) {
     if (item == null) {
         Column(modifier = Modifier.fillMaxSize().background(PmColors.Bg).padding(20.dp)) {
@@ -51,7 +66,9 @@ fun VehicleDetailScreen(
         return
     }
 
+    var showEditDialog by remember { mutableStateOf(false) }
     val parking = item.currentParking
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -59,35 +76,47 @@ fun VehicleDetailScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // IND-style Number Plate Header + Status Pill
+        // IND-style Number Plate Header + Edit Button + Status Pill
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(2.dp, PmColors.Ink, RoundedCornerShape(8.dp))
-                    .background(Color.White),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
                     modifier = Modifier
-                        .background(Color(0xFF1D4FD7))
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.BottomCenter
+                        .clip(RoundedCornerShape(8.dp))
+                        .border(2.dp, PmColors.Ink, RoundedCornerShape(8.dp))
+                        .background(Color.White),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("IND", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Box(
+                        modifier = Modifier
+                            .background(Color(0xFF1D4FD7))
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.BottomCenter
+                    ) {
+                        Text("IND", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(
+                        text = item.vehicle.vehicleNumber,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        color = Color(0xFF111111),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
                 }
-                Text(
-                    text = item.vehicle.vehicleNumber,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = Color(0xFF111111),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
+                if (canWrite) {
+                    IconButton(onClick = { showEditDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.edit_vehicle_number),
+                            tint = PmColors.Primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
             }
             if (parking != null) {
                 val (bg, fg, lbl) = when (parking.parkingStatus) {
@@ -140,6 +169,63 @@ fun VehicleDetailScreen(
                 )
             }
         }
+    }
+
+    if (showEditDialog) {
+        var editedNumber by remember(item.vehicle.vehicleNumber) {
+            mutableStateOf(item.vehicle.vehicleNumber)
+        }
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            containerColor = PmColors.Surface,
+            title = {
+                Text(
+                    text = stringResource(R.string.update_vehicle_number),
+                    fontWeight = FontWeight.Bold,
+                    color = PmColors.Ink
+                )
+            },
+            text = {
+                OutlinedTextField(
+                    value = editedNumber,
+                    onValueChange = { editedNumber = it.uppercase() },
+                    label = { Text(stringResource(R.string.vehicle_number)) },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = PmColors.Surface,
+                        unfocusedContainerColor = PmColors.Surface,
+                        focusedBorderColor = PmColors.Primary,
+                        unfocusedBorderColor = PmColors.Line
+                    ),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (editedNumber.isNotBlank()) {
+                            onEditVehicleNumber(editedNumber)
+                            showEditDialog = false
+                        }
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 46.dp)
+                ) {
+                    Text(stringResource(R.string.confirm))
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showEditDialog = false },
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, PmColors.Line),
+                    modifier = Modifier.heightIn(min = 46.dp)
+                ) {
+                    Text(stringResource(R.string.cancel), color = PmColors.Ink)
+                }
+            }
+        )
     }
 }
 

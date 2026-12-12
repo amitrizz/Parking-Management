@@ -245,6 +245,32 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun updateVehicleNumber(vehicleId: Long, newRawNumber: String) {
+        viewModelScope.launch {
+            if (!entitlementManager.canWriteBusinessData()) {
+                _statusMessage.value = "सदस्यता समाप्त है। कृपया नवीनीकरण करें।"
+                return@launch
+            }
+            val normalized = normalizeVehicleNumber(newRawNumber)
+            if (normalized.isBlank()) {
+                _statusMessage.value = "गाड़ी नंबर खाली नहीं हो सकता"
+                return@launch
+            }
+            val current = repository.getVehicleById(vehicleId) ?: return@launch
+            val duplicate = repository.getVehicleByNumber(normalized)
+            if (duplicate != null && duplicate.id != vehicleId) {
+                _statusMessage.value = "$normalized पहले से पंजीकृत है"
+                return@launch
+            }
+            repository.updateVehicle(current.copy(vehicleNumber = normalized))
+                .onSuccess {
+                    _statusMessage.value = "गाड़ी नंबर $normalized अपडेट हो गया"
+                    ttsManager.speak("गाड़ी नंबर $normalized अपडेट हो गया", settings.value.voiceEnabled)
+                }
+                .onFailure { e -> _statusMessage.value = e.message }
+        }
+    }
+
     fun saveSettings(updated: AppSettings) {
         viewModelScope.launch {
             repository.updateSettings(updated)
