@@ -1,6 +1,10 @@
 package com.parkingmanager.feature.vehicle
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,10 +18,12 @@ import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.parkingmanager.R
 import com.parkingmanager.core.ui.components.BigActionButton
 import com.parkingmanager.core.ui.components.StatusBadge
+import com.parkingmanager.core.ui.theme.PmColors
+import com.parkingmanager.domain.model.ParkingStatus
 import com.parkingmanager.domain.model.PaymentMethod
 import com.parkingmanager.domain.model.PaymentStatus
 import com.parkingmanager.domain.model.VehicleWithCurrentParking
@@ -37,8 +45,8 @@ fun VehicleDetailScreen(
     onRecordPayment: (Long, Long, PaymentMethod) -> Unit
 ) {
     if (item == null) {
-        Column(modifier = Modifier.fillMaxSize().padding(20.dp)) {
-            Text("गाड़ी नहीं मिली", fontSize = 18.sp)
+        Column(modifier = Modifier.fillMaxSize().background(PmColors.Bg).padding(20.dp)) {
+            Text("गाड़ी नहीं मिली", fontSize = 16.sp, color = PmColors.Mute)
         }
         return
     }
@@ -47,37 +55,72 @@ fun VehicleDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(PmColors.Bg)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
+        // IND-style Number Plate Header + Status Pill
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(2.dp, PmColors.Ink, RoundedCornerShape(8.dp))
+                    .background(Color.White),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFF1D4FD7))
+                        .padding(horizontal = 6.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Text("IND", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                }
+                Text(
+                    text = item.vehicle.vehicleNumber,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    color = Color(0xFF111111),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+            if (parking != null) {
+                val (bg, fg, lbl) = when (parking.parkingStatus) {
+                    ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, "सक्रिय")
+                    ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, "छूट")
+                    ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, "निष्क्रिय")
+                }
+                StatusBadge(text = lbl, containerColor = bg, contentColor = fg)
+            }
+        }
+
         Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = PmColors.Surface),
+            border = BorderStroke(1.dp, PmColors.Line),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(18.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = item.vehicle.vehicleNumber,
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-                    StatusBadge(
-                        text = item.vehicle.vehicleType.name,
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    DetailCell("प्रकार", item.vehicle.vehicleType.name, Modifier.weight(1f))
+                    DetailCell("मासिक शुल्क", "₹${parking?.monthlyAmount ?: 0}", Modifier.weight(1f))
                 }
                 if (parking != null) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("स्थिति: ${parking.parkingStatus.name}", fontSize = 17.sp)
-                    Text("मासिक शुल्क: ₹${parking.monthlyAmount} (${parking.paymentStatus.name})", fontSize = 17.sp)
-                    Text("शुरू तिथि: ${parking.startDate}", fontSize = 16.sp)
-                    Text("समाप्ति तिथि: ${parking.expiryDate}", fontSize = 16.sp)
-                    Text("ग्रेस अंतिम तिथि: ${parking.graceEndDate}", fontSize = 16.sp)
+                    Row(Modifier.fillMaxWidth()) {
+                        DetailCell("समाप्ति तिथि", parking.expiryDate.toString(), Modifier.weight(1f))
+                        DetailCell(
+                            label = "भुगतान",
+                            value = if (parking.paymentStatus == PaymentStatus.PAID) "भुगतान हुआ" else "बकाया",
+                            modifier = Modifier.weight(1f),
+                            valueColor = if (parking.paymentStatus == PaymentStatus.PAID) PmColors.Green else PmColors.Red
+                        )
+                    }
+                    Text("शुरू: ${parking.startDate} · ग्रेस अंतिम: ${parking.graceEndDate}", fontSize = 13.sp, color = PmColors.Mute)
                 }
             }
         }
@@ -92,7 +135,7 @@ fun VehicleDetailScreen(
                 BigActionButton(
                     text = stringResource(R.string.payment_record),
                     icon = Icons.Default.Payments,
-                    containerColor = MaterialTheme.colorScheme.secondary,
+                    containerColor = PmColors.Green,
                     onClick = { onRecordPayment(parking.id, parking.monthlyAmount, PaymentMethod.UPI) }
                 )
             }
@@ -100,3 +143,16 @@ fun VehicleDetailScreen(
     }
 }
 
+@Composable
+private fun DetailCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = PmColors.Ink
+) {
+    Column(modifier = modifier) {
+        Text(label, fontSize = 12.5.sp, color = PmColors.Mute)
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = valueColor)
+    }
+}

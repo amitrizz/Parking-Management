@@ -9,34 +9,51 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
+object PmColors {
+    val Bg = Color(0xFFF5F6FA)
+    val Surface = Color(0xFFFFFFFF)
+    val SurfaceAlt = Color(0xFFF0F2F7)
+    val Ink = Color(0xFF0B1220)
+    val Mute = Color(0xFF667085)
+    val Line = Color(0xFFE4E7EC)
+    val Primary = Color(0xFF2447D8)
+    val PrimaryBg = Color(0xFFE9EEFF)
+    val Green = Color(0xFF067647)
+    val GreenBg = Color(0xFFE3F6EC)
+    val Amber = Color(0xFFB54708)
+    val AmberBg = Color(0xFFFFF1DB)
+    val Red = Color(0xFFB42318)
+    val RedBg = Color(0xFFFDE8E6)
+}
+
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF1E3A8A),
+    primary = PmColors.Primary,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFEFF6FF),
-    onPrimaryContainer = Color(0xFF1E3A8A),
-    secondary = Color(0xFF059669),
+    primaryContainer = PmColors.PrimaryBg,
+    onPrimaryContainer = PmColors.Primary,
+    secondary = PmColors.Green,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFECFDF5),
-    onSecondaryContainer = Color(0xFF047857),
-    error = Color(0xFFDC2626),
+    secondaryContainer = PmColors.GreenBg,
+    onSecondaryContainer = PmColors.Green,
+    error = PmColors.Red,
     onError = Color.White,
-    background = Color(0xFFF8FAFC),
-    onBackground = Color(0xFF0F172A),
-    surface = Color.White,
-    onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFF1F5F9),
-    onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFF64748B),
-    outlineVariant = Color(0xFFCBD5E1)
+    background = PmColors.Bg,
+    onBackground = PmColors.Ink,
+    surface = PmColors.Surface,
+    onSurface = PmColors.Ink,
+    surfaceVariant = PmColors.SurfaceAlt,
+    onSurfaceVariant = PmColors.Mute,
+    outline = PmColors.Line,
+    outlineVariant = PmColors.Line
 )
 
 private val AccessibleTypography = Typography(
-    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold),
-    titleLarge = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 19.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Normal),
-    bodyMedium = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal),
-    labelLarge = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold, color = PmColors.Ink),
+    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = PmColors.Ink),
+    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Ink),
+    bodyLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal, color = PmColors.Ink),
+    bodyMedium = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Normal, color = PmColors.Mute),
+    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
 )
 
 @Composable

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parking Manager</title>
+<meta name="claude:search" content="Enterprise-style mobile app prototype for managing monthly vehicle parking subscriptions. Dashboard with collections, expiring vehicles, quick actions, vehicle list with status tabs, payments by method, activity timeline. Hindi and English. Clean blue and white.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6FA;--s:#fff;--s2:#F0F2F7;--ink:#0B1220;--mute:#667085;--line:#E4E7EC;--pr:#2447D8;--prbg:#E9EEFF;--grn:#067647;--grnbg:#E3F6EC;--amb:#B54708;--ambbg:#FFF1DB;--red:#B42318;--redbg:#FDE8E6;--sh:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1020;--s:#141B2F;--s2:#1B2440;--ink:#EEF1FA;--mute:#98A2C0;--line:#26304F;--pr:#7C97FF;--prbg:#1C2850;--grn:#4ADE9B;--grnbg:#0F3A2B;--amb:#FDBA5C;--ambbg:#3E2E10;--red:#FF8A80;--redbg:#43201F;--sh:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0B1020;--s:#141B2F;--s2:#1B2440;--ink:#EEF1FA;--mute:#98A2C0;--line:#26304F;--pr:#7C97FF;--prbg:#1C2850;--grn:#4ADE9B;--grnbg:#0F3A2B;--amb:#FDBA5C;--ambbg:#3E2E10;--red:#FF8A80;--redbg:#43201F;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);font:400 15px/1.45 Inter,'Noto Sans Devanagari',system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{width:100%;max-width:430px;height:100%;position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 20px 10px}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--pr);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.bar h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.bar small{display:block;color:var(--mute);font-size:12.5px;font-weight:500}
+.lang{display:flex;background:var(--s2);border-radius:10px;padding:3px}
+.lang button{padding:5px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute)}
+.lang .on{background:var(--s);color:var(--ink);box-shadow:var(--sh)}
+.ib{width:38px;height:38px;border-radius:12px;background:var(--s);border:1px solid var(--line);display:grid;place-items:center}
+main{flex:1;overflow:auto;padding:4px 20px 130px}
+h2{font-size:15px;font-weight:600;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center}
+h2 button{font-size:13px;color:var(--pr);font-weight:600}h2 button.st{color:var(--red)}
+.card{background:var(--s);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.kpi{padding:18px}
+.kpi .l{color:var(--mute);font-size:13px;font-weight:500}
+.kpi .n{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.plan{display:flex;gap:8px;align-items:center;background:var(--prbg);color:var(--pr);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:500;margin-top:12px}
+.plan b{font-weight:600}.plan span{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.tile{position:relative;text-align:left;width:100%;padding:14px 12px;border-radius:14px;background:var(--s);border:1px solid var(--line);box-shadow:var(--sh)}
+.tile svg{position:absolute;right:10px;top:12px;width:16px;height:16px;color:var(--mute)}.tile:active{background:var(--s2)}.tile b{font-size:24px;font-weight:700;display:block;line-height:1.1}
+.tile span{font-size:12.5px;color:var(--mute);display:block;margin-top:4px;line-height:1.25}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.qa button{display:grid;justify-items:center;gap:8px;font-size:12.5px;font-weight:500;text-align:center;line-height:1.25}
+.qa i{width:54px;height:54px;border-radius:16px;background:var(--s);border:1px solid var(--line);display:grid;place-items:center;color:var(--pr);box-shadow:var(--sh)}
+.qa .pri i{background:var(--pr);color:#fff;border-color:var(--pr)}
+.list{overflow:hidden}
+.item{display:flex;gap:12px;align-items:center;padding:14px 16px;width:100%}
+.item+.item{border-top:1px solid var(--line)}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--s2);display:grid;place-items:center;color:var(--mute);flex:none}
+.item .m{flex:1;min-width:0}
+.pl{font-weight:600;letter-spacing:.04em;font-size:15.5px}
+.sub{color:var(--mute);font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.st:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ok{background:var(--grnbg);color:var(--grn)}.wn{background:var(--ambbg);color:var(--amb)}.bd{background:var(--redbg);color:var(--red)}
+.mini{background:var(--pr);color:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600}
+.btn{width:100%;border-radius:14px;padding:14px;font-weight:600;font-size:15.5px;display:flex;justify-content:center;align-items:center;gap:8px;text-align:center}
+.p{background:var(--pr);color:#fff}.o{border:1px solid var(--line);background:var(--s)}
+.search{display:flex;gap:10px;align-items:center;background:var(--s);border:1px solid var(--line);border-radius:14px;padding:0 14px;color:var(--mute)}
+.search input{flex:1;border:0;background:none;padding:13px 0;font:inherit;color:var(--ink);outline:0}
+.search:focus-within{border-color:var(--pr);box-shadow:0 0 0 3px var(--prbg)}
+.tabs{display:flex;gap:4px;margin:14px 0 12px;background:var(--s2);border-radius:12px;padding:4px;overflow:auto}
+.tabs button{flex:1;white-space:nowrap;padding:8px 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mute);text-align:center}
+.tabs .on{background:var(--s);color:var(--ink);box-shadow:var(--sh)}
+.tabs em{font-style:normal;opacity:.7;margin-left:4px}
+.split{display:flex;height:10px;border-radius:9px;overflow:hidden;gap:3px;margin:14px 0 10px}
+.split i{display:block}
+.lg{display:flex;gap:16px;font-size:13px;color:var(--mute)}
+.tl .item{align-items:flex-start}
+.tl .ico{width:34px;height:34px;border-radius:50%}
+.empty{text-align:center;color:var(--mute);padding:30px 16px;font-size:14px}
+nav{position:absolute;left:0;right:0;bottom:0;background:var(--s);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:11.5px;font-weight:600;color:var(--mute);text-align:center}
+nav .on{color:var(--pr)}
+nav .sc{position:relative}
+nav .sc i{position:absolute;top:-28px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--pr);color:#fff;display:grid;place-items:center;border:5px solid var(--bg);box-shadow:0 6px 16px rgba(36,71,216,.35)}
+nav .sc span{margin-top:30px}
+.grp{padding:0 4px 6px;color:var(--mute);font-size:12.5px;font-weight:600;margin:20px 0 8px}
+.tg{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.tg:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.tg.on{background:var(--pr)}.tg.on:after{left:21px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--s2);border-radius:12px;padding:4px}
+.seg button{padding:10px 6px;border-radius:9px;font-weight:600;font-size:14px;text-align:center;color:var(--mute);display:flex;justify-content:center;gap:6px;align-items:center}
+.seg .on{background:var(--s);color:var(--pr);box-shadow:var(--sh)}
+.fld{display:block;border:1px solid var(--line);background:var(--s);border-radius:12px;padding:8px 14px}
+.fld span{font-size:12px;color:var(--mute);display:block;font-weight:500}
+.fld input{width:100%;border:0;background:none;font:600 17px Inter;color:var(--ink);padding:2px 0;outline:0}
+.fld:focus-within{border-color:var(--pr);box-shadow:0 0 0 3px var(--prbg)}
+.scrim{position:absolute;inset:0;background:rgba(8,12,28,.5);display:flex;align-items:flex-end;z-index:6;animation:f .2s}
+.sheet{background:var(--bg);width:100%;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;animation:u .25s cubic-bezier(.2,.8,.2,1)}
+.sheet:before{content:"";width:40px;height:4px;border-radius:9px;background:var(--line);justify-self:center}
+.sheet h3{font-size:19px;font-weight:700}
+@keyframes u{from{transform:translateY(50%)}}@keyframes f{from{opacity:0}}
+.chk{display:flex;gap:12px;align-items:center;font-weight:500;width:100%}
+.chk i{width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;background:var(--s);color:#fff}
+.chk i.on{background:var(--pr);border-color:var(--pr)}
+.chk svg{width:15px;height:15px;stroke-width:3}
+.sum{padding:14px 16px;display:grid;gap:8px;font-size:14px}
+.sum div{display:flex;justify-content:space-between}.sum b{font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dl span{color:var(--mute);font-size:12.5px;display:block}.dl b{font-weight:600}
+.plate{display:inline-flex;border:2px solid var(--ink);border-radius:8px;background:#fff;color:#111;font-weight:700;font-size:20px;letter-spacing:.08em;overflow:hidden}
+.plate u{background:#1d4fd7;color:#fff;font-size:8px;text-decoration:none;display:grid;place-items:end center;padding:3px 4px;letter-spacing:0}
+.plate span{padding:7px 12px}
+.scan{position:absolute;inset:0;background:#070B1A;color:#fff;display:flex;flex-direction:column;z-index:8}
+.vf{flex:1;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 40%,#18234a,#070B1A 70%)}
+.frame{width:80%;aspect-ratio:2/1;position:relative;display:grid;place-items:center}
+.frame i{position:absolute;width:32px;height:32px;border:3px solid #fff}
+.frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}.frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 12px}.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.beam{position:absolute;left:6px;right:6px;height:2px;background:#7C97FF;box-shadow:0 0 16px #7C97FF;animation:b 1.8s ease-in-out infinite alternate}
+@keyframes b{from{top:8%}to{top:92%}}
+.toast{position:absolute;left:20px;right:20px;top:70px;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-weight:500;z-index:9;animation:f .2s;display:flex;gap:10px;align-items:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var I={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',veh:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5L9 9h5l4.5 7.5M14 9l-1-3h-3M9 9l4 7.5"/>',rs:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>',plus:'<path d="M12 5v14M5 12h14"/>',srch:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',ren:'<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',back:'<path d="M15 5l-7 7 7 7"/>',ck:'<path d="M5 12l5 5 9-10"/>',up:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',car:'<path d="M5 16V11l2-5h10l2 5v5zM3 16h18M7 19v-3M17 19v-3"/>',ch:'<path d="M9 5l7 7-7 7"/>',bell:'<path d="M18 16V11a6 6 0 1 0-12 0v5l-2 2h16zM10 21h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+function ic(n){return '<svg viewBox="0 0 24 24">'+I[n]+'</svg>'}
+var T={hi:{app:'पार्किंग मैनेजर',home:'होम',veh:'वाहन',pay:'भुगतान',his:'इतिहास',scan:'स्कैन',scanF:'नंबर प्लेट स्कैन करें',add:'वाहन जोड़ें',coll:'कुल संग्रह',plan:'सदस्यता सक्रिय',valid:'वैधता',act:'सक्रिय पार्किंग',soon:'7 दिन में समाप्त',gr:'ग्रेस अवधि (3 दिन)',all:'सभी',active:'सक्रिय',grs:'ग्रेस',exp:'समाप्त',quick:'त्वरित कार्य',attn:'ध्यान दें',clear:'सभी वाहन अप-टू-डेट हैं',recent:'हाल की गतिविधि',see:'सभी देखें',search:'वाहन नंबर से खोजें…',renew:'पार्किंग रिन्यू करें',end:'समाप्ति तिथि',paid:'भुगतान हुआ',unpaid:'बकाया',pays:'भुगतान',date:'दिनांक',set:'सेटिंग',lang:'ऐप की भाषा',voice:'हिंदी वॉइस सहायता',rem:'समाप्ति रिमाइंडर',fee:'डिफ़ॉल्ट मासिक शुल्क (₹)',bk:'बैकअप',exp2:'डेटा बैकअप निर्यात करें',res:'बैकअप रिस्टोर करें',subs:'सदस्यता और नवीनीकरण',pref:'प्राथमिकताएँ',billing:'बिलिंग और डेटा',num:'वाहन नंबर',bike:'बाइक',car:'कार',mf:'मासिक शुल्क (₹)',pd:'भुगतान हुआ',save:'वाहन सहेजें',cancel:'रद्द करें',empty:'कोई वाहन नहीं मिला',noh:'अभी कोई गतिविधि नहीं',aim:'प्लेट को फ्रेम में रखें',ok:'वाहन सहेजा गया',rn:'पार्किंग रिन्यू हुई',period:'अवधि',total:'कुल देय',close:'बंद करें',rn2:'रिन्यू',today:'आज',type:'प्रकार',method:'भुगतान माध्यम',cash:'नकद',upi:'UPI',oth:'अन्य',byM:'माध्यम के अनुसार',none:'—'},en:{app:'Parking Manager',home:'Home',veh:'Vehicles',pay:'Payments',his:'History',scan:'Scan',scanF:'Scan Number Plate',add:'Add Vehicle',coll:'Total collected',plan:'Subscription active',valid:'Valid till',act:'Active parking',soon:'Expiring in 7 days',gr:'Grace period (3 days)',all:'All',active:'Active',grs:'Grace',exp:'Expired',quick:'Quick actions',attn:'Needs attention',clear:'All vehicles are up to date',recent:'Recent activity',see:'See all',search:'Search by vehicle number…',renew:'Renew Parking',end:'Ends',paid:'Paid',unpaid:'Unpaid',pays:'Payments',date:'Date',set:'Settings',lang:'App language',voice:'Hindi Voice Assistance',rem:'Expiry Reminders',fee:'Default Monthly Fee (₹)',bk:'Backup',exp2:'Export Data Backup',res:'Restore Backup',subs:'Subscription & Renewal',pref:'Preferences',billing:'Billing & data',num:'Vehicle Number',bike:'Bike',car:'Car',mf:'Monthly Fee (₹)',pd:'Paid',save:'Save Vehicle',cancel:'Cancel',empty:'No vehicles found',noh:'No activity yet',aim:'Keep the plate inside the frame',ok:'Vehicle saved',rn:'Parking renewed',period:'Period',total:'Total due',close:'Close',rn2:'Renew',today:'Today',type:'Type',method:'Payment method',cash:'Cash',upi:'UPI',oth:'Other',byM:'By payment method',none:'—'}};
+var DAY=864e5,now=new Date();now.setHours(0,0,0,0);
+function dt(o){return new Date(now.getTime()+o*DAY)}
+function iso(d){return d.toISOString().slice(0,10)}
+function fmt(s){return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+var S={tab:'home',lst:null,lang:'hi',q:'',f:'all',sheet:null,det:null,scan:false,toast:'',set:false,fee:500,voice:false,rem:true,nm:'',ty:'bike',pf:500,pp:true,pm:'CASH',
+ V:[{no:'EUP32FH7224',type:'bike',fee:500,paid:true,exp:iso(dt(18))},{no:'UP80BX1234',type:'car',fee:1200,paid:true,exp:iso(dt(4))},{no:'DL3CAF0099',type:'bike',fee:500,paid:true,exp:iso(dt(-2))},{no:'UP32KM5521',type:'bike',fee:500,paid:false,exp:iso(dt(-9))}],
+ P:[{id:1,amt:500,m:'CASH',d:iso(dt(-12))},{id:2,amt:1200,m:'UPI',d:iso(dt(-26))},{id:3,amt:500,m:'CASH',d:iso(dt(-32))}],
+ H:[{k:'PAY',t:'Payment ₹500 received (CASH)',d:iso(dt(-12))},{k:'PARK',t:'Parking started from '+iso(dt(-12))+' to '+iso(dt(18))+' (₹500, PAID)',d:iso(dt(-12))},{k:'VEH',t:'Vehicle EUP32FH7224 (BIKE) registered',d:iso(dt(-12))}]};
+function t(k){return T[S.lang][k]}
+function left(v){return Math.round((new Date(v.exp)-now)/DAY)}
+function st(v){var d=left(v);return d>=0?'active':d>=-3?'grs':'exp'}
+function cnt(f){return S.V.filter(function(v){return f=='all'||st(v)==f}).length}
+function due(v){var d=left(v),h=S.lang=='hi';return d>0?(h?d+' दिन में समाप्त':'Expires in '+d+' days'):d==0?(h?'आज समाप्त':'Expires today'):(h?-d+' दिन पहले समाप्त':'Ended '+(-d)+' days ago')}
+function chip(v){var s=st(v);return '<span class="st '+(s=='active'?'ok':s=='grs'?'wn':'bd')+'">'+t(s)+'</span>'}
+function ico(v){return '<div class="ico">'+ic(v.type=='car'?'car':'veh')+'</div>'}
+function bar(){return '<div class="bar"><button class="logo" onclick="go(\'home\')" aria-label="Home">P</button><h1>'+(S.tab=='home'?t('app'):t(S.tab))+(S.tab=='home'?'<small>'+fmt(now)+'</small>':'')+'</h1><div class="lang" role="group"><button class="'+(S.lang=='hi'?'on':'')+'" onclick="S.lang=\'hi\';R()">हिं</button><button class="'+(S.lang=='en'?'on':'')+'" onclick="S.lang=\'en\';R()">EN</button></div><button class="ib" aria-label="'+t('set')+'" onclick="S.set=true;R()">'+ic('gear')+'</button></div>'}
+function row(v,extra){return '<button class="item" onclick="S.det=\''+v.no+'\';R()">'+ico(v)+'<div class="m"><div class="pl">'+v.no+'</div><div class="sub">'+due(v)+'</div></div>'+(extra||chip(v))+'</button>'}
+function arow(v){var s=st(v),c=s=='exp'?'var(--red)':(s=='grs'||left(v)<=7)?'var(--amb)':'var(--mute)';return '<div class="item" style="padding:0"><button class="item" style="flex:1;min-width:0;width:auto" onclick="S.det=\''+v.no+'\';R()">'+ico(v)+'<div class="m"><div class="pl">'+v.no+'</div><div class="sub" style="color:'+c+';font-weight:500">'+due(v)+'</div></div></button><button class="mini" style="margin-right:14px;flex:none" onclick="renew(\''+v.no+'\')">'+t('rn2')+'</button></div>'}
+function home(){var tot=S.P.reduce(function(a,p){return a+p.amt},0),soon=S.V.filter(function(v){var d=left(v);return d>=0&&d<=7}).length,
+att=S.V.filter(function(v){return left(v)<=7}).sort(function(a,b){return left(a)-left(b)});
+return '<div class="card kpi"><button style="display:flex;justify-content:space-between;align-items:center;width:100%" onclick="go(\'pay\')"><div><div class="l">'+t('coll')+'</div><div class="n">₹'+tot.toLocaleString('en-IN')+'</div></div>'+ic('ch')+'</button><button class="plan" style="width:100%" onclick="S.set=true;R()">'+ic('ck')+'<span>'+t('plan')+' · '+t('valid')+' <b>26 Feb 2027</b></span>'+ic('ch')+'</button></div>'
++'<div class="tiles"><button class="tile" onclick="S.lst=\'active\';R()">'+ic('ch')+'<b>'+cnt('active')+'</b><span><i class="dot" style="background:var(--grn)"></i>'+t('act')+'</span></button><button class="tile" onclick="S.lst=\'soon\';R()">'+ic('ch')+'<b>'+soon+'</b><span><i class="dot" style="background:var(--amb)"></i>'+t('soon')+'</span></button><button class="tile" onclick="S.lst=\'grs\';R()">'+ic('ch')+'<b>'+cnt('grs')+'</b><span><i class="dot" style="background:var(--red)"></i>'+t('gr')+'</span></button></div>'
++'<h2>'+t('quick')+'</h2><div class="qa"><button class="pri" onclick="S.scan=true;R()"><i>'+ic('cam')+'</i>'+t('scan')+'</button><button onclick="openAdd()"><i>'+ic('plus')+'</i>'+t('add')+'</button><button onclick="go(\'pay\')"><i>'+ic('rs')+'</i>'+t('pay')+'</button><button onclick="S.set=true;R()"><i>'+ic('up')+'</i>'+t('bk')+'</button></div>'
++'<h2>'+t('attn')+(att.length?'<button class="st bd" onclick="S.lst=\'attn\';R()">'+att.length+' · '+t('see')+'</button>':'')+'</h2><div class="card list">'+(att.length?att.map(arow).join(''):'<div class="empty">'+t('clear')+'</div>')+'</div>'
++'<h2>'+t('recent')+'<button onclick="go(\'his\')">'+t('see')+'</button></h2><div class="card list tl">'+S.H.slice(0,3).map(function(h){return hrow(h).replace('<div class="item">','<button class="item" onclick="go(\'his\')">').replace(/<\/div>$/,'</button>')}).join('')+'</div>'}
+function hrow(h){var m={PAY:'rs',PARK:'veh',VEH:'plus',REN:'ren'};return '<div class="item"><div class="ico">'+ic(m[h.k]||'ck')+'</div><div class="m"><div style="font-size:14px">'+h.t+'</div><div class="sub">'+(h.d==iso(now)?t('today'):fmt(h.d))+'</div></div></div>'}
+function go(x){S.tab=x;R()}
+function veh(){var tabs=['all','active','grs','exp'].map(function(f){return '<button class="'+(S.f==f?'on':'')+'" onclick="S.f=\''+f+'\';R()">'+t(f)+'<em>'+cnt(f)+'</em></button>'}).join('');
+return '<div style="display:flex;gap:10px"><label class="search" style="flex:1">'+ic('srch')+'<input id="q" value="'+S.q+'" placeholder="'+t('search')+'" aria-label="'+t('search')+'" oninput="S.q=this.value;Rl()"></label><button class="ib" style="width:48px;height:auto;background:var(--pr);color:#fff;border-color:var(--pr)" aria-label="'+t('add')+'" onclick="openAdd()">'+ic('plus')+'</button></div><div class="tabs">'+tabs+'</div><div class="card list" id="vl">'+vl()+'</div>'}
+function vl(){var L=S.V.filter(function(v){return(S.f=='all'||st(v)==S.f)&&v.no.indexOf(S.q.toUpperCase())>-1});return L.length?L.map(function(v){return row(v)}).join(''):'<div class="empty">'+t('empty')+'</div>'}
+function Rl(){document.getElementById('vl').innerHTML=vl()}
+function pay(){var tot=S.P.reduce(function(a,p){return a+p.amt},0),M={CASH:['var(--pr)',t('cash')],UPI:['var(--grn)',t('upi')],OTHER:['var(--amb)',t('oth')]},by={};S.P.forEach(function(p){by[p.m]=(by[p.m]||0)+p.amt});
+return '<div class="card kpi"><div class="l">'+t('coll')+'</div><div class="n">₹'+tot.toLocaleString('en-IN')+'</div><div class="split">'+Object.keys(by).map(function(k){return '<i style="flex:'+by[k]+';background:'+M[k][0]+'"></i>'}).join('')+'</div><div class="lg">'+Object.keys(by).map(function(k){return '<span><i class="dot" style="background:'+M[k][0]+'"></i>'+M[k][1]+' ₹'+by[k]+'</span>'}).join('')+'</div></div><h2>'+t('pays')+'</h2><div class="card list">'+S.P.map(function(p){return '<div class="item"><div class="ico">'+ic('rs')+'</div><div class="m"><div style="font-weight:600">₹'+p.amt+'</div><div class="sub">'+t('date')+': '+fmt(p.d)+'</div></div><span class="st ok" style="--x:0">'+M[p.m][1]+'</span></div>'}).join('')+'</div>'}
+function his(){return S.H.length?'<div class="card list tl">'+S.H.map(hrow).join('')+'</div>':'<div class="empty">'+t('noh')+'</div>'}
+function tg(k){return '<button class="tg '+(S[k]?'on':'')+'" role="switch" aria-checked="'+S[k]+'" onclick="S.'+k+'=!S.'+k+';R()"></button>'}
+function sett(){return '<div class="bar"><button class="ib" aria-label="Back" onclick="S.set=false;R()">'+ic('back')+'</button><h1>'+t('set')+'</h1></div><main><div class="grp" style="margin-top:6px">'+t('lang')+'</div><div class="seg"><button class="'+(S.lang=='hi'?'on':'')+'" onclick="S.lang=\'hi\';R()">हिन्दी (Default)</button><button class="'+(S.lang=='en'?'on':'')+'" onclick="S.lang=\'en\';R()">English</button></div><div class="grp">'+t('pref')+'</div><div class="card list"><div class="item"><div class="m">'+t('voice')+'</div>'+tg('voice')+'</div><div class="item"><div class="m">'+t('rem')+'</div>'+tg('rem')+'</div></div><div class="grp">'+t('billing')+'</div><label class="fld"><span>'+t('fee')+'</span><input inputmode="numeric" value="'+S.fee+'" oninput="S.fee=+this.value||0"></label><div class="card list" style="margin-top:12px"><button class="item"><div class="ico">'+ic('up')+'</div><div class="m">'+t('exp2')+'</div>'+ic('ch')+'</button><button class="item"><div class="ico">'+ic('hist')+'</div><div class="m">'+t('res')+'</div>'+ic('ch')+'</button><button class="item"><div class="ico">'+ic('ren')+'</div><div class="m">'+t('subs')+'</div>'+ic('ch')+'</button></div></main>'}
+function addSheet(){var e=dt(30);return '<div class="scrim" onclick="if(event.target==this){S.sheet=null;R()}"><div class="sheet"><h3>'+t('add')+'</h3><label class="fld"><span>'+t('num')+'</span><input id="nm" value="'+S.nm+'" autocapitalize="characters" placeholder="UP32AB1234" oninput="S.nm=this.value.toUpperCase().replace(/\\W/g,\'\')"></label><div class="seg"><button class="'+(S.ty=='bike'?'on':'')+'" onclick="S.ty=\'bike\';R()">'+ic('veh')+t('bike')+'</button><button class="'+(S.ty=='car'?'on':'')+'" onclick="S.ty=\'car\';R()">'+ic('car')+t('car')+'</button></div><label class="fld"><span>'+t('mf')+'</span><input inputmode="numeric" value="'+S.pf+'" oninput="S.pf=+this.value||0;document.getElementById(\'tot\').textContent=\'₹\'+S.pf"></label><button class="chk" onclick="S.pp=!S.pp;R()"><i class="'+(S.pp?'on':'')+'">'+(S.pp?ic('ck'):'')+'</i>'+t('pd')+'</button>'+(S.pp?'<div class="seg">'+['CASH','UPI','OTHER'].map(function(m){return '<button class="'+(S.pm==m?'on':'')+'" onclick="S.pm=\''+m+'\';R()">'+m+'</button>'}).join('')+'</div>':'')+'<div class="card sum"><div><span class="sub">'+t('period')+'</span><b>'+fmt(iso(now))+' → '+fmt(iso(e))+'</b></div><div><span class="sub">'+t('total')+'</span><b id="tot">₹'+S.pf+'</b></div></div><div class="two"><button class="btn o" onclick="S.sheet=null;R()">'+t('cancel')+'</button><button class="btn p" onclick="save()">'+t('save')+'</button></div></div></div>'}
+function detSheet(){var v=S.V.filter(function(x){return x.no==S.det})[0];if(!v)return '';return '<div class="scrim" onclick="if(event.target==this){S.det=null;R()}"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><span class="plate"><u>IND</u><span>'+v.no+'</span></span>'+chip(v)+'</div><div class="card" style="padding:16px"><div class="dl"><div><span>'+t('type')+'</span><b>'+t(v.type)+'</b></div><div><span>'+t('mf')+'</span><b>₹'+v.fee+'</b></div><div><span>'+t('end')+'</span><b>'+fmt(v.exp)+'</b></div><div><span>'+t('pays')+'</span><b style="color:'+(v.paid?'var(--grn)':'var(--red)')+'">'+(v.paid?t('paid'):t('unpaid'))+'</b></div></div><div class="sub" style="margin-top:12px">'+due(v)+'</div></div><div class="two" style="grid-template-columns:1fr 1.6fr"><button class="btn o" onclick="S.det=null;R()">'+t('close')+'</button><button class="btn p" onclick="renew(\''+v.no+'\')">'+ic('ren')+t('renew')+'</button></div></div></div>'}
+function lf(k){return S.V.filter(function(v){var d=left(v);return k=='attn'?d<=7:k=='soon'?d>=0&&d<=7:st(v)==k}).sort(function(a,b){return left(a)-left(b)})}
+function listSheet(){var k=S.lst,L=lf(k),N={active:t('act'),soon:t('soon'),grs:t('gr'),attn:t('attn')};return '<div class="scrim" onclick="if(event.target==this){S.lst=null;R()}"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h3>'+N[k]+'</h3><span class="st '+(k=='active'?'ok':k=='soon'?'wn':'bd')+'">'+L.length+'</span></div><div class="card list">'+(L.length?L.map(arow).join(''):'<div class="empty">'+t('empty')+'</div>')+'</div><button class="btn o" onclick="S.lst=null;R()">'+t('close')+'</button></div></div>'}
+function scan(){return '<div class="scan"><div class="bar" style="padding-top:calc(14px + env(safe-area-inset-top,0px))"><button class="ib" style="background:rgba(255,255,255,.1);border-color:transparent;color:#fff" aria-label="Back" onclick="S.scan=false;R()">'+ic('back')+'</button><h1 style="color:#fff">'+t('scanF')+'</h1></div><div class="vf"><div class="frame"><i></i><i></i><i></i><i></i><div class="beam"></div></div><p style="position:absolute;bottom:24px;opacity:.8;font-size:14px">'+t('aim')+'</p></div><div style="padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:10px"><button class="btn p" onclick="S.scan=false;S.nm=\'UP32GH4821\';openAdd(1)">'+ic('cam')+t('scanF')+'</button><button class="btn" style="color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="S.scan=false;R()">'+t('cancel')+'</button></div></div>'}
+function openAdd(k){if(!k)S.nm='';S.ty='bike';S.pf=S.fee;S.pp=true;S.pm='CASH';S.det=null;S.lst=null;S.set=false;S.tab='veh';S.sheet=1;R()}
+function toast(m){S.toast=m;R();setTimeout(function(){S.toast='';R()},1800)}
+function save(){if(!S.nm){document.getElementById('nm').focus();return}
+ S.V.unshift({no:S.nm,type:S.ty,fee:S.pf,paid:S.pp,exp:iso(dt(30))});
+ S.H.unshift({k:'VEH',t:'Vehicle '+S.nm+' ('+S.ty.toUpperCase()+') registered',d:iso(now)});
+ if(S.pp){S.P.unshift({id:S.P.length+1,amt:S.pf,m:S.pm,d:iso(now)});S.H.unshift({k:'PAY',t:'Payment ₹'+S.pf+' received ('+S.pm+')',d:iso(now)})}
+ S.sheet=null;toast(t('ok'))}
+function renew(n){var v=S.V.filter(function(x){return x.no==n})[0],e=new Date(Math.max(new Date(v.exp).getTime(),now.getTime())+30*DAY);
+ S.H.unshift({k:'REN',t:n+' renewed till '+iso(e)+' (₹'+v.fee+', PAID)',d:iso(now)});S.P.unshift({id:S.P.length+1,amt:v.fee,m:'CASH',d:iso(now)});v.exp=iso(e);v.paid=true;S.det=null;toast(t('rn'))}
+function R(){var body={home:home,veh:veh,pay:pay,his:his}[S.tab]();
+ var N=[['home','home'],['veh','veh'],['sc','cam'],['pay','rs'],['his','hist']].map(function(x){return x[0]=='sc'?'<button class="sc" onclick="S.scan=true;R()" aria-label="'+t('scanF')+'"><i>'+ic('cam')+'</i><span>'+t('scan')+'</span></button>':'<button class="'+(S.tab==x[0]?'on':'')+'" onclick="go(\''+x[0]+'\')">'+ic(x[1])+t(x[0])+'</button>'}).join('');
+ document.getElementById('app').innerHTML=(S.set?sett():bar()+'<main>'+body+'</main><nav>'+N+'</nav>')+(S.sheet?addSheet():'')+(S.lst?listSheet():'')+(S.det?detSheet():'')+(S.scan?scan():'')+(S.toast?'<div class="toast">'+ic('ck')+S.toast+'</div>':'')}
+R();
+</script>
+</body>
+</html>

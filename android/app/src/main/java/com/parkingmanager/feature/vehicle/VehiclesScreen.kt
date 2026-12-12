@@ -1,8 +1,10 @@
 package com.parkingmanager.feature.vehicle
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,27 +14,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TwoWheeler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,19 +44,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.parkingmanager.R
 import com.parkingmanager.core.ui.components.SimpleConfirmDialog
 import com.parkingmanager.core.ui.components.StatusBadge
+import com.parkingmanager.core.ui.theme.PmColors
 import com.parkingmanager.domain.model.ParkingStatus
 import com.parkingmanager.domain.model.PaymentMethod
-import com.parkingmanager.domain.model.PaymentStatus
 import com.parkingmanager.domain.model.VehicleType
 import com.parkingmanager.domain.model.VehicleWithCurrentParking
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 @Composable
 fun VehiclesScreen(
@@ -84,71 +90,176 @@ fun VehiclesScreen(
         if (prefilledPlate.isNotBlank()) showAddDialog = true
     }
 
-    Scaffold(
-        floatingActionButton = {
-            if (canWrite) {
-                FloatingActionButton(onClick = { showAddDialog = true }) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.dashboard_add_vehicle))
-                }
-            }
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp)
+    val allCount = vehicles.size
+    val activeCount = vehicles.count { it.currentParking?.parkingStatus == ParkingStatus.ACTIVE }
+    val graceCount = vehicles.count { it.currentParking?.parkingStatus == ParkingStatus.EXPIRED }
+    val inactiveCount = vehicles.count { it.currentParking?.parkingStatus == ParkingStatus.INACTIVE }
+    val today = LocalDate.now()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PmColors.Bg)
+            .padding(horizontal = 20.dp)
+    ) {
+        Spacer(modifier = Modifier.height(6.dp))
+        // Search bar + Add button side-by-side
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = onSearchChange,
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                placeholder = { Text(stringResource(R.string.search_vehicle_hint), fontSize = 18.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = PmColors.Mute) },
+                placeholder = { Text(stringResource(R.string.search_vehicle_hint), fontSize = 14.5.sp, color = PmColors.Mute) },
                 shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = PmColors.Surface,
+                    unfocusedContainerColor = PmColors.Surface,
+                    focusedBorderColor = PmColors.Primary,
+                    unfocusedBorderColor = PmColors.Line
+                ),
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                FilterChip(
-                    selected = statusFilter == null,
-                    onClick = { statusFilter = null },
-                    label = { Text("सभी") }
-                )
-                FilterChip(
-                    selected = statusFilter == ParkingStatus.ACTIVE,
-                    onClick = { statusFilter = ParkingStatus.ACTIVE },
-                    label = { Text(stringResource(R.string.status_active)) }
-                )
-                FilterChip(
-                    selected = statusFilter == ParkingStatus.EXPIRED,
-                    onClick = { statusFilter = ParkingStatus.EXPIRED },
-                    label = { Text(stringResource(R.string.status_expired)) }
-                )
-                FilterChip(
-                    selected = statusFilter == ParkingStatus.INACTIVE,
-                    onClick = { statusFilter = ParkingStatus.INACTIVE },
-                    label = { Text(stringResource(R.string.status_inactive)) }
-                )
+            if (canWrite) {
+                Surface(
+                    onClick = { showAddDialog = true },
+                    shape = RoundedCornerShape(14.dp),
+                    color = PmColors.Primary,
+                    modifier = Modifier.size(52.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.dashboard_add_vehicle), tint = Color.White)
+                    }
+                }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+        }
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(filteredVehicles, key = { it.vehicle.id }) { item ->
-                    VehicleCard(
-                        item = item,
-                        canWrite = canWrite,
-                        onCardClick = { onVehicleClick(item.vehicle.id) },
-                        onRenewClick = { renewTarget = item },
-                        onMarkPaidClick = { parkingId, amount ->
-                            onRecordPayment(parkingId, amount, PaymentMethod.CASH)
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Segmented Filter Tab Strip
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(PmColors.SurfaceAlt)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            SegmentedFilterTab(
+                label = "सभी $allCount",
+                selected = statusFilter == null,
+                onClick = { statusFilter = null },
+                modifier = Modifier.weight(1f)
+            )
+            SegmentedFilterTab(
+                label = "सक्रिय $activeCount",
+                selected = statusFilter == ParkingStatus.ACTIVE,
+                onClick = { statusFilter = ParkingStatus.ACTIVE },
+                modifier = Modifier.weight(1f)
+            )
+            SegmentedFilterTab(
+                label = "छूट $graceCount",
+                selected = statusFilter == ParkingStatus.EXPIRED,
+                onClick = { statusFilter = ParkingStatus.EXPIRED },
+                modifier = Modifier.weight(1f)
+            )
+            SegmentedFilterTab(
+                label = "निष्क्रिय $inactiveCount",
+                selected = statusFilter == ParkingStatus.INACTIVE,
+                onClick = { statusFilter = ParkingStatus.INACTIVE },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 100.dp)
+        ) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = PmColors.Surface),
+                    border = BorderStroke(1.dp, PmColors.Line),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (filteredVehicles.isEmpty()) {
+                        Text(
+                            text = "कोई वाहन नहीं मिला",
+                            color = PmColors.Mute,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(28.dp)
+                        )
+                    } else {
+                        Column {
+                            filteredVehicles.forEachIndexed { idx, item ->
+                                val p = item.currentParking
+                                val dueText = if (p != null) {
+                                    val daysLeft = ChronoUnit.DAYS.between(today, p.expiryDate)
+                                    when {
+                                        daysLeft > 0 -> "$daysLeft दिन में समाप्त"
+                                        daysLeft == 0L -> "आज समाप्त"
+                                        else -> "${-daysLeft} दिन पहले समाप्त"
+                                    }
+                                } else {
+                                    "कोई सक्रिय पार्किंग नहीं"
+                                }
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onVehicleClick(item.vehicle.id) }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(42.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(PmColors.SurfaceAlt),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (item.vehicle.vehicleType == VehicleType.CAR) Icons.Default.DirectionsCar else Icons.Default.TwoWheeler,
+                                            contentDescription = null,
+                                            tint = PmColors.Mute
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = item.vehicle.vehicleNumber,
+                                            fontSize = 15.5.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = PmColors.Ink
+                                        )
+                                        Text(
+                                            text = dueText,
+                                            fontSize = 13.sp,
+                                            color = PmColors.Mute
+                                        )
+                                    }
+                                    if (p != null) {
+                                        val (bg, fg, lbl) = when (p.parkingStatus) {
+                                            ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, "सक्रिय")
+                                            ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, "छूट")
+                                            ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, "निष्क्रिय")
+                                        }
+                                        StatusBadge(text = lbl, containerColor = bg, contentColor = fg)
+                                    }
+                                }
+                                if (idx < filteredVehicles.lastIndex) {
+                                    HorizontalDivider(color = PmColors.Line)
+                                }
+                            }
                         }
-                    )
+                    }
                 }
             }
         }
@@ -187,82 +298,29 @@ fun VehiclesScreen(
 }
 
 @Composable
-private fun VehicleCard(
-    item: VehicleWithCurrentParking,
-    canWrite: Boolean,
-    onCardClick: () -> Unit,
-    onRenewClick: () -> Unit,
-    onMarkPaidClick: (Long, Long) -> Unit
+private fun SegmentedFilterTab(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val parking = item.currentParking
-    Card(
-        onClick = onCardClick,
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.fillMaxWidth()
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(9.dp),
+        color = if (selected) PmColors.Surface else Color.Transparent,
+        shadowElevation = if (selected) 1.dp else 0.dp,
+        modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = item.vehicle.vehicleNumber,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                StatusBadge(
-                    text = item.vehicle.vehicleType.name,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            }
-            if (parking != null) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val statusColor = when (parking.parkingStatus) {
-                        ParkingStatus.ACTIVE -> Color(0xFFE8F5E9) to Color(0xFF1B5E20)
-                        ParkingStatus.EXPIRED -> Color(0xFFFFF3E0) to Color(0xFFE65100)
-                        ParkingStatus.INACTIVE -> Color(0xFFFFEBEE) to Color(0xFFB71C1C)
-                    }
-                    StatusBadge(
-                        text = parking.parkingStatus.name,
-                        containerColor = statusColor.first,
-                        contentColor = statusColor.second
-                    )
-                    StatusBadge(
-                        text = "${parking.paymentStatus.name} • ₹${parking.monthlyAmount}",
-                        containerColor = Color(0xFFECEFF1),
-                        contentColor = Color(0xFF263238)
-                    )
-                }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text("समाप्ति तिथि: ${parking.expiryDate}", fontSize = 16.sp)
-
-                if (canWrite) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(
-                            onClick = onRenewClick,
-                            modifier = Modifier.heightIn(min = 48.dp)
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = null)
-                            Text(" ${stringResource(R.string.renew_parking)}", fontSize = 16.sp)
-                        }
-                        if (parking.paymentStatus == PaymentStatus.PENDING) {
-                            Button(
-                                onClick = { onMarkPaidClick(parking.id, parking.monthlyAmount) },
-                                modifier = Modifier.heightIn(min = 48.dp)
-                            ) {
-                                Text(stringResource(R.string.payment_record), fontSize = 16.sp)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (selected) PmColors.Ink else PmColors.Mute,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+        )
     }
 }
 
@@ -278,62 +336,66 @@ private fun AddVehicleDialog(
     var feeText by remember { mutableStateOf(defaultFee.toString()) }
     var paidNow by remember { mutableStateOf(true) }
     var paymentMethod by remember { mutableStateOf(PaymentMethod.CASH) }
+    val today = LocalDate.now()
+    val nextMonth = today.plusMonths(1)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.dashboard_add_vehicle), fontWeight = FontWeight.Bold) },
+        containerColor = PmColors.Bg,
+        title = { Text(stringResource(R.string.dashboard_add_vehicle), fontWeight = FontWeight.Bold, color = PmColors.Ink) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = number,
                     onValueChange = { number = it.uppercase() },
                     label = { Text(stringResource(R.string.vehicle_number)) },
                     placeholder = { Text(stringResource(R.string.vehicle_number_hint)) },
                     shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = PmColors.Surface,
+                        unfocusedContainerColor = PmColors.Surface,
+                        focusedBorderColor = PmColors.Primary,
+                        unfocusedBorderColor = PmColors.Line
+                    ),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val bikeSelected = vehicleType == VehicleType.BIKE
-                    OutlinedButton(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(PmColors.SurfaceAlt)
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val bikeSel = vehicleType == VehicleType.BIKE
+                    Surface(
                         onClick = { vehicleType = VehicleType.BIKE },
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (bikeSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                        ),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (bikeSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                        ),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (bikeSel) PmColors.Surface else Color.Transparent,
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
                             stringResource(R.string.vehicle_bike),
-                            maxLines = 1,
-                            softWrap = false,
-                            fontWeight = if (bikeSelected) FontWeight.Bold else FontWeight.Normal
+                            color = if (bikeSel) PmColors.Primary else PmColors.Mute,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 10.dp)
                         )
                     }
-                    val carSelected = vehicleType == VehicleType.CAR
-                    OutlinedButton(
+                    val carSel = vehicleType == VehicleType.CAR
+                    Surface(
                         onClick = { vehicleType = VehicleType.CAR },
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-                        border = BorderStroke(
-                            1.5.dp,
-                            if (carSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                        ),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = if (carSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                        ),
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (carSel) PmColors.Surface else Color.Transparent,
+                        modifier = Modifier.weight(1f)
                     ) {
                         Text(
                             stringResource(R.string.vehicle_car),
-                            maxLines = 1,
-                            softWrap = false,
-                            fontWeight = if (carSelected) FontWeight.Bold else FontWeight.Normal
+                            color = if (carSel) PmColors.Primary else PmColors.Mute,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 10.dp)
                         )
                     }
                 }
@@ -342,38 +404,64 @@ private fun AddVehicleDialog(
                     onValueChange = { feeText = it.filter(Char::isDigit) },
                     label = { Text(stringResource(R.string.monthly_fee)) },
                     shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = PmColors.Surface,
+                        unfocusedContainerColor = PmColors.Surface,
+                        focusedBorderColor = PmColors.Primary,
+                        unfocusedBorderColor = PmColors.Line
+                    ),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = paidNow, onCheckedChange = { paidNow = it })
-                    Text(stringResource(R.string.payment_paid), fontSize = 18.sp)
+                    Text(stringResource(R.string.payment_paid), fontSize = 15.sp, color = PmColors.Ink)
                 }
                 if (paidNow) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(PmColors.SurfaceAlt)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         PaymentMethod.entries.forEach { method ->
                             val selected = paymentMethod == method
-                            OutlinedButton(
+                            Surface(
                                 onClick = { paymentMethod = method },
-                                shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
-                                border = BorderStroke(
-                                    1.5.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                ),
-                                colors = ButtonDefaults.outlinedButtonColors(
-                                    containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                                ),
-                                modifier = Modifier.weight(1f).heightIn(min = 46.dp)
+                                shape = RoundedCornerShape(9.dp),
+                                color = if (selected) PmColors.Surface else Color.Transparent,
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Text(
                                     text = method.name,
                                     fontSize = 13.sp,
                                     maxLines = 1,
                                     softWrap = false,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (selected) PmColors.Primary else PmColors.Mute,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(vertical = 9.dp)
                                 )
                             }
+                        }
+                    }
+                }
+                Card(
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = PmColors.Surface),
+                    border = BorderStroke(1.dp, PmColors.Line),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("अवधि", fontSize = 13.sp, color = PmColors.Mute)
+                            Text("$today → $nextMonth", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("कुल देय", fontSize = 13.sp, color = PmColors.Mute)
+                            Text("₹${feeText.ifBlank { "0" }}", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -387,16 +475,22 @@ private fun AddVehicleDialog(
                         onSave(number, vehicleType, fee, paidNow, paymentMethod)
                     }
                 },
-                modifier = Modifier.heightIn(min = 48.dp)
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PmColors.Primary),
+                modifier = Modifier.heightIn(min = 46.dp)
             ) {
-                Text(stringResource(R.string.save_vehicle), fontSize = 18.sp)
+                Text(stringResource(R.string.save_vehicle), fontSize = 14.5.sp)
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.cancel), fontSize = 18.sp)
+            OutlinedButton(
+                onClick = onDismiss,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, PmColors.Line),
+                modifier = Modifier.heightIn(min = 46.dp)
+            ) {
+                Text(stringResource(R.string.cancel), fontSize = 14.5.sp, color = PmColors.Ink)
             }
         }
     )
 }
-
