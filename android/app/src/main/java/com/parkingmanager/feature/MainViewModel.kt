@@ -63,6 +63,9 @@ class MainViewModel @Inject constructor(
     private val _pendingOrderId = MutableStateFlow<String?>(null)
     val pendingOrderId: StateFlow<String?> = _pendingOrderId.asStateFlow()
 
+    private val _availableUpdate = MutableStateFlow<com.parkingmanager.licensing.entitlement.AppVersionResponseDto?>(null)
+    val availableUpdate: StateFlow<com.parkingmanager.licensing.entitlement.AppVersionResponseDto?> = _availableUpdate.asStateFlow()
+
     val accessState: StateFlow<AppAccessState> = entitlementManager.accessStateFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppAccessState.UNREGISTERED)
 
@@ -95,7 +98,12 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             entitlementManager.recordCurrentClock()
             reconcileExpiredParking()
+            _availableUpdate.value = entitlementManager.checkForAppUpdate(com.parkingmanager.BuildConfig.VERSION_CODE)
         }
+    }
+
+    fun dismissUpdateDialog() {
+        _availableUpdate.value = null
     }
 
     fun updateSearchQuery(query: String) {

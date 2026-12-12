@@ -1,5 +1,6 @@
 package com.parkingmanager.licensing.api
 
+import com.parkingmanager.licensing.entitlement.AppVersionResponseDto
 import com.parkingmanager.licensing.entitlement.CreateOrderRequestDto
 import com.parkingmanager.licensing.entitlement.CreateOrderResponseDto
 import com.parkingmanager.licensing.entitlement.DeviceEntitlementResponseDto
@@ -22,5 +23,8 @@ interface LicensingApi {
 
     @POST("api/v1/payments/verify")
     suspend fun verifyPayment(@Body body: VerifyPaymentRequestDto): DeviceEntitlementResponseDto
+
+    @GET("api/v1/app/version")
+    suspend fun getLatestAppVersion(): AppVersionResponseDto
 }
 

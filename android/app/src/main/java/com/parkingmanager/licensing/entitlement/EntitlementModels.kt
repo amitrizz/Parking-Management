@@ -66,6 +66,15 @@ data class VerifyPaymentRequestDto(
     val previousEntitlement: PreviousEntitlementDto? = null
 )
 
+@Serializable
+data class AppVersionResponseDto(
+    val latestVersionCode: Int,
+    val latestVersionName: String,
+    val apkUrl: String,
+    val releaseNotes: String = "",
+    val forceUpdate: Boolean = false
+)
+
 enum class AppAccessState {
     UNREGISTERED,
     ACTIVE_TRIAL,

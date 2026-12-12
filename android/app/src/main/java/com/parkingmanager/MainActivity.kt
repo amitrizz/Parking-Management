@@ -121,6 +121,7 @@ private fun ParkingManagerApp(
     val statusMessage by viewModel.statusMessage.collectAsState()
     val scannedPlate by viewModel.scannedPlate.collectAsState()
     val pendingOrderId by viewModel.pendingOrderId.collectAsState()
+    val availableUpdate by viewModel.availableUpdate.collectAsState()
 
     var openAddDialogOnVehicles by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -506,6 +507,50 @@ private fun ParkingManagerApp(
                         onVerifyPayment = { viewModel.verifyPendingSubscription() }
                     )
                 }
+            }
+
+            availableUpdate?.let { update ->
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = {
+                        if (!update.forceUpdate) viewModel.dismissUpdateDialog()
+                    },
+                    containerColor = PmColors.Surface,
+                    title = {
+                        Text(
+                            text = "नया अपडेट उपलब्ध है (v${update.latestVersionName})",
+                            fontWeight = FontWeight.Bold,
+                            color = PmColors.Ink
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = update.releaseNotes.ifBlank { "ऐप का नया संस्करण उपलब्ध है। कृपया अपडेट करें।" },
+                            color = PmColors.Mute
+                        )
+                    },
+                    confirmButton = {
+                        androidx.compose.material3.Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(update.apkUrl))
+                                baseContext.startActivity(intent)
+                            },
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("अपडेट करें")
+                        }
+                    },
+                    dismissButton = {
+                        if (!update.forceUpdate) {
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = viewModel::dismissUpdateDialog,
+                                shape = RoundedCornerShape(12.dp),
+                                border = BorderStroke(1.dp, PmColors.Line)
+                            ) {
+                                Text("बाद में", color = PmColors.Ink)
+                            }
+                        }
+                    }
+                )
             }
         }
     }

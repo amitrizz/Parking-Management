@@ -144,6 +144,13 @@ class EntitlementManager @Inject constructor(
             verified
         }
 
+    suspend fun checkForAppUpdate(currentVersionCode: Int): com.parkingmanager.licensing.entitlement.AppVersionResponseDto? {
+        return runCatching {
+            val info = api.getLatestAppVersion()
+            if (info.latestVersionCode > currentVersionCode) info else null
+        }.getOrNull()
+    }
+
     suspend fun canWriteBusinessData(): Boolean {
         val state = accessStateFlow.first()
         return state == AppAccessState.ACTIVE_TRIAL || state == AppAccessState.ACTIVE_SUBSCRIPTION
