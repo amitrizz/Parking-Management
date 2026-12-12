@@ -29,10 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.parkingmanager.R
 import com.parkingmanager.core.ui.components.StatusBadge
 import com.parkingmanager.core.ui.theme.PmColors
 import com.parkingmanager.domain.model.Payment
@@ -62,7 +64,7 @@ fun PaymentsScreen(payments: List<Payment>) {
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    Text("कुल संग्रह", fontSize = 13.sp, color = PmColors.Mute, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.total_collected), fontSize = 13.sp, color = PmColors.Mute, fontWeight = FontWeight.Medium)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text("₹$total", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = PmColors.Ink)
 
@@ -87,9 +89,9 @@ fun PaymentsScreen(payments: List<Payment>) {
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                            if (cashSum > 0) LegendDot("नकद ₹$cashSum", PmColors.Primary)
+                            if (cashSum > 0) LegendDot("${stringResource(R.string.payment_cash_short)} ₹$cashSum", PmColors.Primary)
                             if (upiSum > 0) LegendDot("UPI ₹$upiSum", PmColors.Green)
-                            if (otherSum > 0) LegendDot("अन्य ₹$otherSum", PmColors.Amber)
+                            if (otherSum > 0) LegendDot("${stringResource(R.string.payment_other)} ₹$otherSum", PmColors.Amber)
                         }
                     }
                 }
@@ -97,7 +99,7 @@ fun PaymentsScreen(payments: List<Payment>) {
         }
 
         item {
-            Text("भुगतान", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Ink)
+            Text(stringResource(R.string.nav_payments), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Ink)
             Spacer(modifier = Modifier.height(8.dp))
             Card(
                 shape = RoundedCornerShape(16.dp),
@@ -107,7 +109,7 @@ fun PaymentsScreen(payments: List<Payment>) {
             ) {
                 if (payments.isEmpty()) {
                     Text(
-                        text = "अभी कोई भुगतान नहीं",
+                        text = stringResource(R.string.no_payments_yet),
                         color = PmColors.Mute,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -134,7 +136,7 @@ fun PaymentsScreen(payments: List<Payment>) {
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text("₹${payment.amount}", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Ink)
-                                    Text("दिनांक: ${payment.paymentDate}", fontSize = 13.sp, color = PmColors.Mute)
+                                    Text("${stringResource(R.string.date_label)}: ${payment.paymentDate}", fontSize = 13.sp, color = PmColors.Mute)
                                 }
                                 StatusBadge(
                                     text = payment.paymentMethod.name,

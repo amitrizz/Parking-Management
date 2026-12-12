@@ -46,14 +46,14 @@ fun SubscriptionScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "स्थिति: ${accessState.name}",
+                    text = "${stringResource(R.string.status_label)}: ${accessState.name}",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
                 if (!subscriptionEndDate.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "समाप्ति तिथि (End Date): $subscriptionEndDate",
+                        text = "${stringResource(R.string.end_date_label)}: $subscriptionEndDate",
                         fontSize = 17.sp,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
@@ -70,7 +70,7 @@ fun SubscriptionScreen(
 
         if (pendingOrderId != null) {
             BigActionButton(
-                text = "भुगतान सत्यापित करें (Verify)",
+                text = stringResource(R.string.verify_payment),
                 icon = Icons.Default.Verified,
                 containerColor = MaterialTheme.colorScheme.secondary,
                 onClick = onVerifyPayment

@@ -121,7 +121,7 @@ fun SettingsScreen(
             }
         }
 
-        Text("प्राथमिकताएँ", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Mute)
+        Text(stringResource(R.string.settings_preferences), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Mute)
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = PmColors.Surface),
@@ -155,7 +155,7 @@ fun SettingsScreen(
             }
         }
 
-        Text("बिलिंग और डेटा", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Mute)
+        Text(stringResource(R.string.settings_billing_data), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = PmColors.Mute)
         OutlinedTextField(
             value = feeText,
             onValueChange = {

@@ -46,7 +46,7 @@ fun VehicleDetailScreen(
 ) {
     if (item == null) {
         Column(modifier = Modifier.fillMaxSize().background(PmColors.Bg).padding(20.dp)) {
-            Text("गाड़ी नहीं मिली", fontSize = 16.sp, color = PmColors.Mute)
+            Text(stringResource(R.string.vehicle_not_found), fontSize = 16.sp, color = PmColors.Mute)
         }
         return
     }
@@ -91,9 +91,9 @@ fun VehicleDetailScreen(
             }
             if (parking != null) {
                 val (bg, fg, lbl) = when (parking.parkingStatus) {
-                    ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, "सक्रिय")
-                    ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, "छूट")
-                    ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, "निष्क्रिय")
+                    ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, stringResource(R.string.filter_active))
+                    ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, stringResource(R.string.filter_grace))
+                    ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, stringResource(R.string.filter_inactive))
                 }
                 StatusBadge(text = lbl, containerColor = bg, contentColor = fg)
             }
@@ -107,20 +107,20 @@ fun VehicleDetailScreen(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    DetailCell("प्रकार", item.vehicle.vehicleType.name, Modifier.weight(1f))
-                    DetailCell("मासिक शुल्क", "₹${parking?.monthlyAmount ?: 0}", Modifier.weight(1f))
+                    DetailCell(stringResource(R.string.type_label), item.vehicle.vehicleType.name, Modifier.weight(1f))
+                    DetailCell(stringResource(R.string.monthly_fee), "₹${parking?.monthlyAmount ?: 0}", Modifier.weight(1f))
                 }
                 if (parking != null) {
                     Row(Modifier.fillMaxWidth()) {
-                        DetailCell("समाप्ति तिथि", parking.expiryDate.toString(), Modifier.weight(1f))
+                        DetailCell(stringResource(R.string.expiry_date_label), parking.expiryDate.toString(), Modifier.weight(1f))
                         DetailCell(
-                            label = "भुगतान",
-                            value = if (parking.paymentStatus == PaymentStatus.PAID) "भुगतान हुआ" else "बकाया",
+                            label = stringResource(R.string.nav_payments),
+                            value = if (parking.paymentStatus == PaymentStatus.PAID) stringResource(R.string.payment_paid) else stringResource(R.string.payment_pending),
                             modifier = Modifier.weight(1f),
                             valueColor = if (parking.paymentStatus == PaymentStatus.PAID) PmColors.Green else PmColors.Red
                         )
                     }
-                    Text("शुरू: ${parking.startDate} · ग्रेस अंतिम: ${parking.graceEndDate}", fontSize = 13.sp, color = PmColors.Mute)
+                    Text("${stringResource(R.string.start_label)}: ${parking.startDate} · ${stringResource(R.string.grace_end_label)}: ${parking.graceEndDate}", fontSize = 13.sp, color = PmColors.Mute)
                 }
             }
         }

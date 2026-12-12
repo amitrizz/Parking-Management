@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -177,11 +178,13 @@ private fun ParkingManagerApp(
 
     val baseContext = LocalContext.current
     val registryOwner = LocalActivityResultRegistryOwner.current
-    val localizedContext = remember(settings.language, baseContext) {
-        val locale = Locale(settings.language)
-        val config = Configuration(baseContext.resources.configuration)
-        config.setLocale(locale)
-        val resContext = baseContext.createConfigurationContext(config)
+    val localizedConfig = remember(settings.language, baseContext) {
+        Configuration(baseContext.resources.configuration).apply {
+            setLocale(Locale(settings.language))
+        }
+    }
+    val localizedContext = remember(localizedConfig, baseContext) {
+        val resContext = baseContext.createConfigurationContext(localizedConfig)
         object : ContextWrapper(baseContext) {
             override fun getResources(): Resources = resContext.resources
         }
@@ -199,6 +202,7 @@ private fun ParkingManagerApp(
 
     CompositionLocalProvider(
         LocalContext provides localizedContext,
+        LocalConfiguration provides localizedConfig,
         LocalActivityResultRegistryOwner provides (registryOwner ?: (baseContext as androidx.activity.result.ActivityResultRegistryOwner))
     ) {
         Scaffold(
@@ -366,7 +370,7 @@ private fun ParkingManagerApp(
                                         Icon(Icons.Default.CameraAlt, contentDescription = "Scan", tint = Color.White, modifier = Modifier.size(22.dp))
                                     }
                                     Text(
-                                        text = "स्कैन",
+                                        text = stringResource(R.string.nav_scan),
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = PmColors.Mute,

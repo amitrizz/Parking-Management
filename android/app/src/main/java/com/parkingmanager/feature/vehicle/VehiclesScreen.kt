@@ -150,25 +150,25 @@ fun VehiclesScreen(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             SegmentedFilterTab(
-                label = "सभी $allCount",
+                label = "${stringResource(R.string.filter_all)} $allCount",
                 selected = statusFilter == null,
                 onClick = { statusFilter = null },
                 modifier = Modifier.weight(1f)
             )
             SegmentedFilterTab(
-                label = "सक्रिय $activeCount",
+                label = "${stringResource(R.string.filter_active)} $activeCount",
                 selected = statusFilter == ParkingStatus.ACTIVE,
                 onClick = { statusFilter = ParkingStatus.ACTIVE },
                 modifier = Modifier.weight(1f)
             )
             SegmentedFilterTab(
-                label = "छूट $graceCount",
+                label = "${stringResource(R.string.filter_grace)} $graceCount",
                 selected = statusFilter == ParkingStatus.EXPIRED,
                 onClick = { statusFilter = ParkingStatus.EXPIRED },
                 modifier = Modifier.weight(1f)
             )
             SegmentedFilterTab(
-                label = "निष्क्रिय $inactiveCount",
+                label = "${stringResource(R.string.filter_inactive)} $inactiveCount",
                 selected = statusFilter == ParkingStatus.INACTIVE,
                 onClick = { statusFilter = ParkingStatus.INACTIVE },
                 modifier = Modifier.weight(1f)
@@ -190,7 +190,7 @@ fun VehiclesScreen(
                 ) {
                     if (filteredVehicles.isEmpty()) {
                         Text(
-                            text = "कोई वाहन नहीं मिला",
+                            text = stringResource(R.string.no_vehicles_found),
                             color = PmColors.Mute,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
@@ -203,12 +203,12 @@ fun VehiclesScreen(
                                 val dueText = if (p != null) {
                                     val daysLeft = ChronoUnit.DAYS.between(today, p.expiryDate)
                                     when {
-                                        daysLeft > 0 -> "$daysLeft दिन में समाप्त"
-                                        daysLeft == 0L -> "आज समाप्त"
-                                        else -> "${-daysLeft} दिन पहले समाप्त"
+                                        daysLeft > 0 -> stringResource(R.string.expires_in_days, daysLeft)
+                                        daysLeft == 0L -> stringResource(R.string.expires_today)
+                                        else -> stringResource(R.string.ended_days_ago, -daysLeft)
                                     }
                                 } else {
-                                    "कोई सक्रिय पार्किंग नहीं"
+                                    stringResource(R.string.no_active_parking)
                                 }
 
                                 Row(
@@ -247,9 +247,9 @@ fun VehiclesScreen(
                                     }
                                     if (p != null) {
                                         val (bg, fg, lbl) = when (p.parkingStatus) {
-                                            ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, "सक्रिय")
-                                            ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, "छूट")
-                                            ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, "निष्क्रिय")
+                                            ParkingStatus.ACTIVE -> Triple(PmColors.GreenBg, PmColors.Green, stringResource(R.string.filter_active))
+                                            ParkingStatus.EXPIRED -> Triple(PmColors.AmberBg, PmColors.Amber, stringResource(R.string.filter_grace))
+                                            ParkingStatus.INACTIVE -> Triple(PmColors.RedBg, PmColors.Red, stringResource(R.string.filter_inactive))
                                         }
                                         StatusBadge(text = lbl, containerColor = bg, contentColor = fg)
                                     }
@@ -456,11 +456,11 @@ private fun AddVehicleDialog(
                 ) {
                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("अवधि", fontSize = 13.sp, color = PmColors.Mute)
+                            Text(stringResource(R.string.period_label), fontSize = 13.sp, color = PmColors.Mute)
                             Text("$today → $nextMonth", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("कुल देय", fontSize = 13.sp, color = PmColors.Mute)
+                            Text(stringResource(R.string.total_due), fontSize = 13.sp, color = PmColors.Mute)
                             Text("₹${feeText.ifBlank { "0" }}", fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }

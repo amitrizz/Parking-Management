@@ -136,7 +136,9 @@ fun DashboardScreen(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        val validText = if (!subscriptionEndDate.isNullOrBlank()) " · वैधता $subscriptionEndDate" else ""
+                        val validText = if (!subscriptionEndDate.isNullOrBlank()) {
+                            " · ${stringResource(R.string.valid_till)} $subscriptionEndDate"
+                        } else ""
                         Text(
                             text = "${accessState.name}$validText",
                             color = if (canWrite) PmColors.Primary else PmColors.Red,
@@ -170,7 +172,7 @@ fun DashboardScreen(
                 )
                 MetricTile(
                     count = expiringSoonCount,
-                    label = "7 दिन में समाप्त",
+                    label = stringResource(R.string.expiring_7_days),
                     dotColor = PmColors.Amber,
                     modifier = Modifier.weight(1f),
                     onClick = onOpenVehicles
@@ -189,7 +191,7 @@ fun DashboardScreen(
         item {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "त्वरित कार्य",
+                text = stringResource(R.string.quick_actions),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = PmColors.Ink
@@ -201,7 +203,7 @@ fun DashboardScreen(
             ) {
                 QuickActionTile(
                     icon = Icons.Default.CameraAlt,
-                    label = "स्कैन",
+                    label = stringResource(R.string.nav_scan),
                     primary = true,
                     enabled = canWrite,
                     onClick = onScanPlateClick,
@@ -209,7 +211,7 @@ fun DashboardScreen(
                 )
                 QuickActionTile(
                     icon = Icons.Default.Add,
-                    label = "गाड़ी जोड़ें",
+                    label = stringResource(R.string.dashboard_add_vehicle),
                     primary = false,
                     enabled = canWrite,
                     onClick = onAddVehicleClick,
@@ -225,7 +227,7 @@ fun DashboardScreen(
                 )
                 QuickActionTile(
                     icon = Icons.Default.Backup,
-                    label = "बैकअप",
+                    label = stringResource(R.string.nav_backup),
                     primary = false,
                     enabled = true,
                     onClick = onOpenSettings,
@@ -243,7 +245,7 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "ध्यान दें",
+                    text = stringResource(R.string.needs_attention),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PmColors.Ink
@@ -265,7 +267,7 @@ fun DashboardScreen(
             ) {
                 if (attentionList.isEmpty()) {
                     Text(
-                        text = "सभी वाहन अप-टू-डेट हैं",
+                        text = stringResource(R.string.all_up_to_date),
                         color = PmColors.Mute,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -279,9 +281,9 @@ fun DashboardScreen(
                             val p = item.currentParking!!
                             val daysLeft = ChronoUnit.DAYS.between(today, p.expiryDate)
                             val dueLabel = when {
-                                daysLeft > 0 -> "$daysLeft दिन में समाप्त"
-                                daysLeft == 0L -> "आज समाप्त"
-                                else -> "${-daysLeft} दिन पहले समाप्त"
+                                daysLeft > 0 -> stringResource(R.string.expires_in_days, daysLeft)
+                                daysLeft == 0L -> stringResource(R.string.expires_today)
+                                else -> stringResource(R.string.ended_days_ago, -daysLeft)
                             }
                             val subColor = if (p.parkingStatus == ParkingStatus.INACTIVE) PmColors.Red else PmColors.Amber
                             Row(
@@ -321,7 +323,7 @@ fun DashboardScreen(
                                         colors = ButtonDefaults.buttonColors(containerColor = PmColors.Primary),
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                     ) {
-                                        Text("रिन्यू", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(stringResource(R.string.renew_short), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -343,13 +345,13 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "हाल की गतिविधि",
+                    text = stringResource(R.string.recent_activity),
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = PmColors.Ink
                 )
                 TextButton(onClick = onOpenHistory) {
-                    Text("सभी देखें", color = PmColors.Primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.see_all), color = PmColors.Primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Card(
@@ -360,7 +362,7 @@ fun DashboardScreen(
             ) {
                 if (recentLogs.isEmpty()) {
                     Text(
-                        text = "अभी कोई गतिविधि नहीं",
+                        text = stringResource(R.string.no_activity_yet),
                         color = PmColors.Mute,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
